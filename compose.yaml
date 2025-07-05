@@ -1,0 +1,7 @@
+﻿services:
+  blazorwebapp:
+    image: blazorwebapp
+    build:
+      context: .
+      dockerfile: BlazorWebApp/Dockerfile
+
