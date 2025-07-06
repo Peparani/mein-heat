@@ -1,0 +1,26 @@
+name: .NET
+
+on:
+  push:
+    branches:
+      - '**'  
+  pull_request:
+    branches:
+      - '**'  
+  create:
+    tags:
+      - "*"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - name: Restore Dependencies
+        run: dotnet restore
+      - name: Test
+        run: dotnet test
