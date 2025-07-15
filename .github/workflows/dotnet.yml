@@ -11,8 +11,13 @@ on:
     tags:
       - "*"
 
+permissions:
+  actions: read
+  contents: read
+  security-events: write
+      
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +25,57 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 9.0.x
-      - name: Restore Dependencies
+      - name: Restore dependencies
         run: dotnet restore
+      - name: Build
+        run: dotnet build --no-restore
       - name: Test
-        run: dotnet test
+        run: dotnet test --no-build --verbosity normal --collect:"XPlat Code Coverage" --results-directory ./coverage
+      - name: Code-Coverage 
+        run: |
+          dotnet tool install -g dotnet-reportgenerator-globaltool
+          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
+          reportgenerator -reports:"coverage/**/coverage.cobertura.xml" -targetdir:"coveragereport" -reporttypes:Html
+      - name: Generate SBOM
+        run: |
+          dotnet tool install --global CycloneDX
+          dotnet-CycloneDX  BlazorWebApp/BlazorWebApp.csproj --output-format json
+      - name: software-composition-analysis
+        uses: anchore/scan-action@v6
+        with:
+          sbom: "./bom.json"
+          fail-build: false
+          output-format: "table"
+          output-file: "grype-report"
+      
+      - name: Archive grype scan report
+        uses: actions/upload-artifact@v4
+        with:
+          name: grype-report
+          path: grype-report
+      - name: Archive code coverage results
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-coverage-report
+          path: coveragereport/**
+      - name: Archive sbom
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyclonedx-sbom
+          path: bom.json
+  
+  secret-detection:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      
+
+
+
+    
