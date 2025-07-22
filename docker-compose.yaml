@@ -1,0 +1,65 @@
+﻿services:
+  blazorwebapp:
+    image: blazorwebapp
+    container_name: heattracker_blazorwebapp
+    build:
+      context: .
+      dockerfile: BlazorWebApp/Dockerfile
+    ports:
+      - 5000:5000 #port local:container
+      - 5001:5001
+    environment:
+      - ASPNETCORE_URLS=http://+:5000
+  
+  postgresql:
+    image: postgres:14
+    container_name: heattracker_postgresql
+    environment:
+      - POSTGRES_DB=${POSTGRES_NAME}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASS}
+    volumes:
+      - postgresql:/var/lib/postgresql/data
+    ports:
+      - 5432:5432
+
+  influxdb3-core:
+    container_name: heattracker_influxdb3
+    image: influxdb:3-core
+    ports:
+      - 8181:8181
+    command:
+      - influxdb3
+      - serve
+      - --node-id=${INFLUXDB_NODE_ID}
+      - --object-store=file
+      - --data-dir=/var/lib/influxdb3
+    volumes:
+      - influxdb3_data:/var/lib/influxdb3
+    healthcheck:
+      test: [ "CMD-SHELL", "curl -f -H 'Authorization: Bearer ${INFLUXDB_TOKEN}' http://localhost:8181/health || exit 1" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+    
+  telegraf:
+    container_name: heattracker_telegraf
+    image: telegraf
+    depends_on:
+      influxdb3-core:
+        condition: service_healthy
+    environment:
+      - INFLUXDB_HOST=${INFLUXDB_HOST}
+      - INFLUXDB_TOKEN=${INFLUXDB_TOKEN}
+      - INFLUXDB_ORG=${INFLUXDB_ORG}
+      - INFLUXDB_BUCKET=${INFLUXDB_BUCKET}
+      - TELEGRAF_COLLECTION_INTERVAL=${TELEGRAF_COLLECTION_INTERVAL}
+      - HOSTNAME=telegraf
+    volumes:
+      - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf
+    restart: unless-stopped
+
+volumes:
+  postgresql:
+  influxdb3_data:
