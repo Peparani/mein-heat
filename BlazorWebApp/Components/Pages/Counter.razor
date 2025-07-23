@@ -1,20 +1,48 @@
 ﻿@page "/counter"
 @rendermode InteractiveServer
+@inject IUserService UserService
+@inject IJSRuntime JS
 
 <PageTitle>Counter</PageTitle>
 
 <h1>Counter</h1>
 
-<p role="status">Current count: @currentCount</p>
+<p role="status">Current count: @_currentCount</p>
 
 <button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+<br/>
+<br/>
+
+<h3>Users</h3>
+@if (_users == null || !_users.Any()) {
+    <p>Keine Benutzer gefunden.</p>
+}
+else {
+    <ul>
+        @foreach (var user in _users) {
+            <li>@user.Name</li>
+        }
+    </ul>
+}
 
 @code {
-    private int currentCount = 0;
+    private IEnumerable<User> _users = new List<User>();
+    private string? _errorMessage;
 
-    private void IncrementCount()
-    {
-        currentCount++;
+    protected override async Task OnInitializedAsync() {
+        try {
+            _users = await UserService.GetAll();
+        }
+        catch (Exception ex) {
+            _errorMessage = ex.Message;
+            await JS.InvokeVoidAsync("console.error", "Fehler beim Laden der User:", _errorMessage);
+        }
+    }
+
+    private int _currentCount;
+
+    private void IncrementCount() {
+        _currentCount++;
     }
 
 }
