@@ -10,6 +10,11 @@
       - 5001:5001
     environment:
       - ASPNETCORE_URLS=http://+:5000
+      - ASPNETCORE_ENVIRONMENT=Development
+      - INFLUXDB__HOST=http://${INFLUXDB_HOST}:${INFLUXDB_HTTP_PORT}
+      - INFLUXDB__TOKEN=${INFLUXDB_TOKEN}
+      - INFLUXDB__ORG=${INFLUXDB_ORG}
+      - INFLUXDB__BUCKET=${INFLUXDB_BUCKET}
   
   postgresql:
     image: postgres:14

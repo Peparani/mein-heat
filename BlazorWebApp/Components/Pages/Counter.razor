@@ -1,7 +1,7 @@
 ﻿@page "/counter"
 @rendermode InteractiveServer
 @inject IUserService UserService
-@inject IJSRuntime JS
+@inject InfluxService Influx
 
 <PageTitle>Counter</PageTitle>
 
@@ -25,24 +25,36 @@ else {
     </ul>
 }
 
+<br/>
+<br/>
+<h3>InfluxDB Test</h3>
+
+<button @onclick="InsertTestData">Insert Test Data</button>
+
+<p>@_statusMessage</p>
+
 @code {
     private IEnumerable<User> _users = new List<User>();
-    private string? _errorMessage;
+    private string _statusMessage = "";
 
     protected override async Task OnInitializedAsync() {
-        try {
-            _users = await UserService.GetAll();
-        }
-        catch (Exception ex) {
-            _errorMessage = ex.Message;
-            await JS.InvokeVoidAsync("console.error", "Fehler beim Laden der User:", _errorMessage);
-        }
+        _users = await UserService.GetAll();
     }
 
     private int _currentCount;
 
     private void IncrementCount() {
         _currentCount++;
+    }
+
+    private async Task InsertTestData() {
+        try {
+            await Influx.InsertTemperatureAsync("sensor01", 12.3);
+            _statusMessage = "Successfully written data to the influx database!";
+        }
+        catch (Exception ex) {
+            _statusMessage = $"Error: {ex.Message}";
+        }
     }
 
 }

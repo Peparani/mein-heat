@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 
 var builder = WebApplication.CreateBuilder(args);
-
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
@@ -31,6 +30,9 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 //Register Postgres connection pool
 builder.Services.AddDbContextPool<ApplicationDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Postgres")));
+//Register Influxdb service
+builder.Services.AddSingleton<InfluxService>();
+
 
 /*builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddEntityFrameworkStores<ApplicationDbContext>()
