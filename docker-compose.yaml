@@ -7,7 +7,6 @@
       dockerfile: BlazorWebApp/Dockerfile
     ports:
       - 5000:5000 #port local:container
-      - 5001:5001
     environment:
       - ASPNETCORE_URLS=http://+:5000
   
@@ -21,7 +20,7 @@
     volumes:
       - postgresql:/var/lib/postgresql/data
     ports:
-      - 5432:5432
+      - 5433:5432
 
   influxdb3-core:
     container_name: heattracker_influxdb3
