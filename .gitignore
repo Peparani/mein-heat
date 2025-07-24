@@ -57,3 +57,6 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Arduino: (wifi, etc.) secrets
+arduino_secrets.h
