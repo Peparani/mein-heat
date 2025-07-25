@@ -43,8 +43,13 @@ builder.Services.AddSingleton<InfluxService>();
 
 /*builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();*/
 
-//Database related services
+//Database related services (uncomment as soon as Service Interfaces are implemented in the Services)
 builder.Services.AddScoped<IUserService, UserService>();
+/*builder.Services.AddScoped<IGroupService, GroupService>();
+builder.Services.AddScoped<IArduinoService, ArduinoService>();
+builder.Services.AddScoped<IAdminGroupService, AdminGroupService>();
+builder.Services.AddScoped<IArduinoGroupService, ArduinoGroupService>();
+builder.Services.AddScoped<IGroupUserService, GroupUserService>();*/
 
 
 var app = builder.Build();

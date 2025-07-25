@@ -6,8 +6,6 @@ using InfluxDB3.Client.Write;
 namespace BlazorWebApp.Data.Services;
 
 public class InfluxService {
-    private readonly string _bucket;
-
     private readonly InfluxDBClient _client;
 
     public InfluxService(IConfiguration config) {
