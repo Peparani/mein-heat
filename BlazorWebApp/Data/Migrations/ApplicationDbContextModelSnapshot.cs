@@ -22,6 +22,113 @@ namespace BlazorWebApp.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("BlazorWebApp.Data.Entities.AdminGroup", b =>
+                {
+                    b.Property<Guid>("AdminGroupId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("admin_group_id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("AdminGroupId");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("admin_group", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorWebApp.Data.Entities.Arduino", b =>
+                {
+                    b.Property<Guid>("ArduinoId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("arduino_id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("ArduinoId");
+
+                    b.ToTable("arduino", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorWebApp.Data.Entities.ArduinoGroup", b =>
+                {
+                    b.Property<Guid>("ArduinoGroupId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("arduino_group_id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("ArduinoId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("ArduinoGroupId");
+
+                    b.HasIndex("ArduinoId");
+
+                    b.HasIndex("GroupId");
+
+                    b.ToTable("arduino_group", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorWebApp.Data.Entities.Group", b =>
+                {
+                    b.Property<Guid>("GroupId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("GroupId");
+
+                    b.ToTable("group", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorWebApp.Data.Entities.GroupUser", b =>
+                {
+                    b.Property<Guid>("GroupUserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_user_id")
+                        .HasDefaultValueSql("gen_random_uuid()");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("GroupUserId");
+
+                    b.HasIndex("GroupId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("group_user", (string)null);
+                });
+
             modelBuilder.Entity("BlazorWebApp.Data.Entities.User", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -32,22 +139,97 @@ namespace BlazorWebApp.Data.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("email");
+                        .HasColumnType("text");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("name");
+                        .HasColumnType("text");
 
                     b.Property<string>("Password")
                         .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("password");
+                        .HasColumnType("text");
 
                     b.HasKey("UserId");
 
-                    b.ToTable("users", (string)null);
+                    b.ToTable("user", (string)null);
+                });
+
+            modelBuilder.Entity("BlazorWebApp.Data.Entities.AdminGroup", b =>
+                {
+                    b.HasOne("BlazorWebApp.Data.Entities.Group", "Group")
+                        .WithMany("AdminGroups")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BlazorWebApp.Data.Entities.User", "User")
+                        .WithMany("AdminGroups")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("BlazorWebApp.Data.Entities.ArduinoGroup", b =>
+                {
+                    b.HasOne("BlazorWebApp.Data.Entities.Arduino", "Arduino")
+                        .WithMany("ArduinoGroups")
+                        .HasForeignKey("ArduinoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BlazorWebApp.Data.Entities.Group", "Group")
+                        .WithMany("ArduinoGroups")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Arduino");
+
+                    b.Navigation("Group");
+                });
+
+            modelBuilder.Entity("BlazorWebApp.Data.Entities.GroupUser", b =>
+                {
+                    b.HasOne("BlazorWebApp.Data.Entities.Group", "Group")
+                        .WithMany("GroupUsers")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BlazorWebApp.Data.Entities.User", "User")
+                        .WithMany("GroupUsers")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("BlazorWebApp.Data.Entities.Arduino", b =>
+                {
+                    b.Navigation("ArduinoGroups");
+                });
+
+            modelBuilder.Entity("BlazorWebApp.Data.Entities.Group", b =>
+                {
+                    b.Navigation("AdminGroups");
+
+                    b.Navigation("ArduinoGroups");
+
+                    b.Navigation("GroupUsers");
+                });
+
+            modelBuilder.Entity("BlazorWebApp.Data.Entities.User", b =>
+                {
+                    b.Navigation("AdminGroups");
+
+                    b.Navigation("GroupUsers");
                 });
 #pragma warning restore 612, 618
         }
