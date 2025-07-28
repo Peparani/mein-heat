@@ -1,20 +1,60 @@
 ﻿@page "/counter"
 @rendermode InteractiveServer
+@inject IUserService UserService
+@inject InfluxService Influx
 
 <PageTitle>Counter</PageTitle>
 
 <h1>Counter</h1>
 
-<p role="status">Current count: @currentCount</p>
+<p role="status">Current count: @_currentCount</p>
 
 <button class="btn btn-primary" @onclick="IncrementCount">Click me</button>
+<br/>
+<br/>
+
+<h3>Users</h3>
+@if (_users == null || !_users.Any()) {
+    <p>Keine Benutzer gefunden.</p>
+}
+else {
+    <ul>
+        @foreach (var user in _users) {
+            <li>@user.Name</li>
+        }
+    </ul>
+}
+
+<br/>
+<br/>
+<h3>InfluxDB Test</h3>
+
+<button @onclick="InsertTestData">Insert Test Data</button>
+
+<p>@_statusMessage</p>
 
 @code {
-    private int currentCount = 0;
+    private IEnumerable<User> _users = new List<User>();
+    private string _statusMessage = "";
 
-    private void IncrementCount()
-    {
-        currentCount++;
+    protected override async Task OnInitializedAsync() {
+        _users = await UserService.GetAll();
+    }
+
+    private int _currentCount;
+
+    private void IncrementCount() {
+        _currentCount++;
+    }
+
+    private async Task InsertTestData() {
+        try {
+            await Influx.InsertTemperatureAsync("sensor01", 12.3);
+            _statusMessage = "Successfully written data to the influx database!";
+        }
+        catch (Exception ex) {
+            _statusMessage = $"Error: {ex.Message}";
+        }
     }
 
 }
