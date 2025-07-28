@@ -22,10 +22,11 @@
     container_name: heattracker_postgresql
     environment:
       - POSTGRES_DB=${POSTGRES_NAME}
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASS}
+      - POSTGRES_USER=${POSTGRES_ADMIN_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_ADMIN_PASS}
     volumes:
       - postgresql:/var/lib/postgresql/data
+      - ./postgres:/docker-entrypoint-initdb.d
     ports:
       - 5432:5432
 
