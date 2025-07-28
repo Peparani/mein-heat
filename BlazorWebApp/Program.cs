@@ -8,6 +8,8 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Configuration.AddEnvironmentVariables();
+var connectionString = builder.Configuration["POSTGRES_CONNECTION_STRING"];
 
 /*builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityUserAccessor>();
@@ -29,7 +31,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 //Register Postgres connection pool
 builder.Services.AddDbContextPool<ApplicationDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("Postgres")));
+    options.UseNpgsql(connectionString));
 //Register Influxdb service
 builder.Services.AddSingleton<InfluxService>();
 

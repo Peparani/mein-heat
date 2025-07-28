@@ -9,6 +9,7 @@
       - 5000:5000 #port local:container
       - 5001:5001
     environment:
+      - POSTGRES_CONNECTION_STRING=Host=postgresql;Port=5432;Database=${POSTGRES_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASS}
       - ASPNETCORE_URLS=http://+:5000
       - ASPNETCORE_ENVIRONMENT=Development
       - INFLUXDB__HOST=http://${INFLUXDB_HOST}:${INFLUXDB_HTTP_PORT}
