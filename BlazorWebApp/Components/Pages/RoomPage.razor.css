@@ -1,0 +1,59 @@
+.room-layout {
+    display: flex;
+    padding: 1rem;
+    gap: 1rem;
+}
+
+.dashboard-section {
+    flex: 4;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 80vh;
+}
+
+.chart-box {
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 1rem;
+    transition: box-shadow 0.3s;
+    cursor: grab;
+}
+
+.chart-box.dragging {
+    opacity: 0.5;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.drag-icon {
+    font-size: 1.2rem;
+    cursor: grab;
+}
+
+.chart-placeholder {
+    height: 200px;
+    background-color: #f3f3f3;
+    border: 1px dashed #ccc;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #999;
+}
+
+.info-panel {
+    flex: 1;
+    background-color: #fefefe;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    padding: 1rem;
+    min-width: 220px;
+    max-width: 280px;
+}

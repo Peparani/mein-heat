@@ -1,0 +1,61 @@
+@page "/admin/users"
+
+<div class="admin-panel-container">
+    <div class="admin-panel-left">
+        <h1>Admin Panel – Benutzer verwalten</h1>
+
+        <div class="users-grid">
+            @foreach (var user in Users)
+            {
+                <div class="user-card">
+                    <h2>@user.Name</h2>
+                    <ul>
+                        @foreach (var room in user.Rooms)
+                        {
+                            <li>@room</li>
+                        }
+                    </ul>
+                    <button class="add-room-button">+ Raum hinzufügen</button>
+                </div>
+            }
+        </div>
+    </div>
+    
+    <div class="admin-panel-right">
+        <button class="add-user-button">+ Benutzer hinzufügen</button>
+    </div>
+</div>
+
+@code {
+    private List<UserModel> Users { get; set; } = [];
+
+    protected override void OnInitialized()
+    {
+        Users =
+        [
+            new UserModel
+            {
+                Name = "User A",
+                Rooms = ["Raum 1", "Raum 3"]
+            },
+
+            new UserModel
+            {
+                Name = "User B",
+                Rooms = ["Raum 2"]
+            },
+
+            new UserModel
+            {
+                Name = "User C",
+                Rooms = ["Raum 1", "Raum 2", "Raum 3", "Raum 4", "Raum 5"]
+            }
+        ];
+    }
+
+    public class UserModel
+    {
+        public string Name { get; set; }
+        public List<string> Rooms { get; set; }
+    }
+}

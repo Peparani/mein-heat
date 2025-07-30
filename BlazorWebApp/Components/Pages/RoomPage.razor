@@ -1,0 +1,40 @@
+@page "/room/{RoomId:int}"
+
+@code {
+    [Parameter]
+    public int RoomId { get; set; }
+    
+}
+
+<div class="room-layout">
+    <div class="dashboard-section">
+        <div class="chart-box" draggable="true">
+            <div class="chart-header">
+                <span>5 Minuten Übersicht</span>
+                <span class="drag-icon">☰</span>
+            </div>
+            <div class="chart-placeholder">[LineChart 5min]</div>
+        </div>
+        <div class="chart-box" draggable="true">
+            <div class="chart-header">
+                <span>1 Stunde Übersicht</span>
+                <span class="drag-icon">☰</span>
+            </div>
+            <div class="chart-placeholder">[LineChart 1h]</div>
+        </div>
+        <div class="chart-box" draggable="true">
+            <div class="chart-header">
+                <span>3 Stunden Übersicht</span>
+                <span class="drag-icon">☰</span>
+            </div>
+            <div class="chart-placeholder">[LineChart 3h]</div>
+        </div>
+    </div>
+
+    <div class="info-panel">
+        <h4>Raum @RoomId</h4>
+        <p><strong>Name:</strong> Besprechungsraum Alpha</p>
+        <p><strong>Zugriff:</strong> Max, Sophie, Admin</p>
+        <p><strong>Status:</strong> Aktiv</p>
+    </div>
+</div>

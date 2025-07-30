@@ -7,7 +7,27 @@
 
     <main>
         <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+            <div class="left-actions">
+                <NavLink class="btn btn-light" href="/admin/rooms">Admin Panel - Rooms</NavLink>
+                <NavLink class="btn btn-light" href="/admin/users">Admin Panel - Users</NavLink>
+            </div>
+            <AuthorizeView>
+                <Authorized>
+                    <div class="auth-actions">
+                        <NavLink class="btn btn-outline-light me-2" href="Account/Manage">My Account</NavLink>
+                        <form action="Account/Logout" method="post" class="d-inline">
+                            <AntiforgeryToken/>
+                            <button type="submit" class="btn btn-light">Logout</button>
+                        </form>
+                    </div>
+                </Authorized>
+                <NotAuthorized>
+                    <div class="auth-actions">
+                        <NavLink class="btn btn-light" href="Account/Register">Register</NavLink>
+                        <NavLink class="btn btn-light" href="Account/Login">Login</NavLink>
+                    </div>
+                </NotAuthorized>
+            </AuthorizeView>
         </div>
 
         <article class="content px-4">
