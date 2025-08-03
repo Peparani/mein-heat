@@ -1,7 +1,53 @@
 @page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>HeatTracker</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="home-container">
+    <header class="hero-section">
+        <h1 class="title">Willkommen bei <span class="highlight">HeatTracker</span> 🔥</h1>
+        <p class="subtitle">
+            Dein vernetztes Raumklima-Monitoring-System für mehr Komfort und Transparenz in deiner Wohngemeinschaft.
+        </p>
+        <a href="Account/Login" class="cta-button">Jetzt Anmelden</a>
+    </header>
 
-Welcome to your new app.
+    <section class="info-section">
+        <h2>Was ist HeatTracker?</h2>
+        <p>
+            HeatTracker ist ein System, das mit mehreren <strong>Arduino-Temperatursensoren</strong>
+            die Temperaturen in privaten und gemeinschaftlichen Räumen einer Wohngemeinschaft überwacht.
+        </p>
+    </section>
+
+    <section class="roles-section">
+        <h2>Wer sieht was?</h2>
+        <div class="roles-grid">
+            <div class="role-card">
+                <h3>👨‍💼 Admin</h3>
+                <p>
+                    Vollständiger Zugriff auf alle Sensoren und Dashboards.  
+                    Verwaltung von Benutzern und Rechten inklusive.
+                </p>
+            </div>
+            <div class="role-card">
+                <h3>🏠 Bewohner</h3>
+                <p>
+                    Einblick in die Temperaturdaten ihrer <strong>eigenen Zimmer</strong>  
+                    und <strong>Gemeinschaftsräume</strong>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="visual-section">
+        <h2>So sieht’s aus</h2>
+        <p>
+            Nach der Anmeldung erwarten dich interaktive <strong>Dashboards</strong> mit Live-Daten und klaren Visualisierungen.
+        </p>
+        <img src="images/dashboard-preview.png" alt="Dashboard Vorschau" class="preview-img" />
+    </section>
+
+    <footer class="footer">
+        <p>© @DateTime.Now.Year HeatTracker – Dein Raumklima im Blick</p>
+    </footer>
+</div>

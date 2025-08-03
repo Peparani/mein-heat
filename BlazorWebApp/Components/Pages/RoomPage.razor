@@ -3,7 +3,7 @@
 @code {
     [Parameter]
     public int RoomId { get; set; }
-    
+    private double CurrentTemperature = 22.5;
 }
 
 <div class="room-layout">
@@ -36,5 +36,10 @@
         <p><strong>Name:</strong> Besprechungsraum Alpha</p>
         <p><strong>Zugriff:</strong> Max, Sophie, Admin</p>
         <p><strong>Status:</strong> Aktiv</p>
+    </div>
+    
+    <div class="temperature-box">
+        <h5>🌡 Aktuelle Temperatur</h5>
+        <p>@CurrentTemperature °C</p>
     </div>
 </div>

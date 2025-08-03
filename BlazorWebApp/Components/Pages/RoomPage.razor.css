@@ -2,6 +2,8 @@
     display: flex;
     padding: 1rem;
     gap: 1rem;
+    color: white;
+    text-shadow: 0 0 5px rgba(0,0,0,0.6);
 }
 
 .dashboard-section {
@@ -13,16 +15,18 @@
 }
 
 .chart-box {
-    background-color: #ffffff;
+    background-color: #3B38A0;
     border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
     padding: 1rem;
-    transition: box-shadow 0.3s;
+    transition: box-shadow 0.3s, background-color 0.3s;
     cursor: grab;
+    color: white;
+    text-shadow: 0 0 5px rgba(0,0,0,0.6);
 }
 
 .chart-box.dragging {
-    opacity: 0.5;
+    opacity: 0.6;
 }
 
 .chart-header {
@@ -31,29 +35,79 @@
     align-items: center;
     font-weight: bold;
     margin-bottom: 0.5rem;
+    color: white;
+    text-shadow: 0 0 5px rgba(0,0,0,0.6);
+
 }
 
 .drag-icon {
     font-size: 1.2rem;
     cursor: grab;
+    color: white;
+    text-shadow: 0 0 5px rgba(0,0,0,0.6);
 }
 
 .chart-placeholder {
     height: 200px;
     background-color: #f3f3f3;
-    border: 1px dashed #ccc;
+    border: 1px dashed #7c7aea;
     display: flex;
     justify-content: center;
     align-items: center;
-    color: #999;
+    color: #7c7aea;
+    font-style: italic;
 }
 
 .info-panel {
     flex: 1;
-    background-color: #fefefe;
+    background-color: #3B38A0;
     border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
     padding: 1rem;
     min-width: 220px;
     max-width: 280px;
+    height: fit-content;
+    color: white;
+    text-shadow: 0 0 5px rgba(0,0,0,0.6);
+}
+
+.info-panel h4 {
+    margin-bottom: 1rem;
+    color: white;
+    text-shadow: 0 0 7px rgba(0,0,0,0.8);
+}
+
+.info-panel p strong {
+    color: white;
+    text-shadow: 0 0 5px rgba(0,0,0,0.6);
+}
+
+.temperature-box {
+    position: absolute;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    background: linear-gradient(145deg, #2563eb, #3b82f6);
+    border-radius: 15px;
+    padding: 1rem 1.5rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4), inset 0 0 12px rgba(255,255,255,0.2);
+    text-align: center;
+    color: white;
+    text-shadow: 0 0 6px rgba(0,0,0,0.7);
+    animation: pulseGlow 3s infinite;
+}
+
+.temperature-box h5 {
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+    font-weight: bold;
+}
+
+.temperature-box p {
+    font-size: 1.6rem;
+    font-weight: bold;
+}
+
+@keyframes pulseGlow {
+    0%, 100% { box-shadow: 0 6px 20px rgba(37,99,235,0.6), inset 0 0 12px rgba(255,255,255,0.2); }
+    50% { box-shadow: 0 6px 30px rgba(59,130,246,0.9), inset 0 0 16px rgba(255,255,255,0.4); }
 }
