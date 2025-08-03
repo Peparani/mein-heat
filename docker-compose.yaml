@@ -6,12 +6,12 @@
       context: .
       dockerfile: BlazorWebApp/Dockerfile
     ports:
-      - 5000:5000 #port local:container
+      - ${BLAZOR_PORT}:${BLAZOR_PORT} #port local:container
     environment:
-      - POSTGRES_CONNECTION_STRING=Host=postgresql;Port=5432;Database=${POSTGRES_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASS}
-      - ASPNETCORE_URLS=http://+:5000
+      - POSTGRES_CONNECTION_STRING=Host=postgresql;Port=${POSTGRES_PORT};Database=${POSTGRES_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASS}
+      - ASPNETCORE_URLS=http://+:${BLAZOR_PORT}
       - ASPNETCORE_ENVIRONMENT=Development
-      - INFLUXDB__HOST=http://${INFLUXDB_HOST}:${INFLUXDB_HTTP_PORT}
+      - INFLUXDB__HOST=http://${INFLUXDB_HOST}:${INFLUXDB_PORT}
       - INFLUXDB__TOKEN=${INFLUXDB_TOKEN}
       - INFLUXDB__ORG=${INFLUXDB_ORG}
       - INFLUXDB__BUCKET=${INFLUXDB_BUCKET}
@@ -19,6 +19,8 @@
   postgresql:
     image: postgres:14
     container_name: heattracker_postgresql
+    ports:
+      - ${POSTGRES_PORT}:${POSTGRES_PORT}
     environment:
       - POSTGRES_DB=${POSTGRES_NAME}
       - POSTGRES_USER=${POSTGRES_ADMIN_USER}
@@ -26,41 +28,35 @@
     volumes:
       - postgresql:/var/lib/postgresql/data
       - ./postgres:/docker-entrypoint-initdb.d
-    ports:
-      - 5433:5432
 
-  influxdb3-core:
-    container_name: heattracker_influxdb3
-    image: influxdb:3-core
+  influxdb2:
+    image: influxdb:2
+    container_name: heattracker_influxdb2
     ports:
-      - 8181:8181
-    command:
-      - influxdb3
-      - serve
-      - --node-id=${INFLUXDB_NODE_ID}
-      - --object-store=file
-      - --data-dir=/var/lib/influxdb3
+      - ${INFLUXDB_PORT}:${INFLUXDB_PORT}
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=${INFLUXDB_USERNAME}
+      - DOCKER_INFLUXDB_INIT_PASSWORD=${INFLUXDB_PASSWORD}
+      - DOCKER_INFLUXDB_INIT_ORG=${INFLUXDB_ORG}
+      - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUXDB_BUCKET}
     volumes:
-      - influxdb3_data:/var/lib/influxdb3
-    healthcheck:
-      test: [ "CMD-SHELL", "curl -f -H 'Authorization: Bearer ${INFLUXDB_TOKEN}' http://localhost:8181/health || exit 1" ]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-    restart: unless-stopped
+      - influxdb2:/var/lib/influxdb2:rw
     
   telegraf:
     container_name: heattracker_telegraf
     image: telegraf
     depends_on:
-      influxdb3-core:
-        condition: service_healthy
+      - influxdb2
     environment:
       - INFLUXDB_HOST=${INFLUXDB_HOST}
-      - INFLUXDB_TOKEN=${INFLUXDB_TOKEN}
       - INFLUXDB_ORG=${INFLUXDB_ORG}
+      - INFLUXDB_PORT=${INFLUXDB_PORT}
+      - INFLUXDB_TOKEN=${INFLUXDB_TOKEN}
       - INFLUXDB_BUCKET=${INFLUXDB_BUCKET}
       - TELEGRAF_COLLECTION_INTERVAL=${TELEGRAF_COLLECTION_INTERVAL}
+      - MQTT_USERNAME=${MQTT_USERNAME}
+      - MQTT_PASSWORD=${MQTT_PASSWORD}
       - HOSTNAME=telegraf
     volumes:
       - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf
@@ -68,4 +64,4 @@
 
 volumes:
   postgresql:
-  influxdb3_data:
+  influxdb2:
