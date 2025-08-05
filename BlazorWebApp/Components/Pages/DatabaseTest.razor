@@ -1,0 +1,36 @@
+@page "/DatabaseTest"
+@inject InfluxService InfluxService
+
+<h3>InfluxDB Test</h3>
+
+<button @onclick="InsertValueA">Insert Value A</button>
+<button @onclick="InsertValueB">Insert Value B</button>
+
+<p>@message</p>
+
+@code {
+    private string message;
+
+    private async Task InsertValueA() {
+        try {
+            Console.WriteLine("InsertValueA");
+            await InfluxService.testing();
+            message = "Inserted sensor-a with 22.5°C";
+        }
+        catch (Exception ex) {
+            message = $"Error: {ex.Message}";
+        }
+    }
+
+    private async Task InsertValueB() {
+        try {
+            Console.WriteLine("InsertValueB");
+            await InfluxService.testing();
+            message = "Inserted sensor-b with 18.9°C";
+        }
+        catch (Exception ex) {
+            message = $"Error: {ex.Message}";
+        }
+    }
+
+}
