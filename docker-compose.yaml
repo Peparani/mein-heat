@@ -1,14 +1,4 @@
 ﻿services:
-  blazorwebapp:
-    container_name: heattracker_blazorwebapp
-    build:
-      context: .
-      dockerfile: BlazorWebApp/Dockerfile
-    ports:
-      - ${BLAZOR_PORT}:8080 #port local:container
-    environment:
-      POSTGRES_CONNECTION_STRING: Host=postgresql;Port=${POSTGRES_PORT};Database=${POSTGRES_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASS}
-
   
   postgresql:
     image: postgres:14
@@ -22,7 +12,33 @@
     volumes:
       - postgresql:/var/lib/postgresql/data
       - ./postgres:/docker-entrypoint-initdb.d
-
+  
+  migration:
+    container_name: heattracker_dbmigration
+    build:
+      context: .
+      dockerfile: BlazorWebApp/Dockerfile.dbmigration
+    depends_on:
+      - postgresql
+    environment:
+      CONNECTION_STRING: "Host=postgresql;Port=5432;Database=${POSTGRES_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASS}"
+    restart: "no"  
+    entrypoint: ["/app/db-migrations.sh"]
+  
+  blazorwebapp:
+    container_name: heattracker_blazorwebapp
+    depends_on:
+      - postgresql
+      - migration
+    build:
+      context: .
+      dockerfile: BlazorWebApp/Dockerfile
+    ports:
+      - ${BLAZOR_PORT}:8080 #port local:container
+    environment:
+      POSTGRES_CONNECTION_STRING: Host=postgresql;Port=5432;Database=${POSTGRES_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASS}
+      ASPNETCORE_ENVIRONMENT: Development
+  
   influxdb2:
     image: influxdb:2
     container_name: heattracker_influxdb2
