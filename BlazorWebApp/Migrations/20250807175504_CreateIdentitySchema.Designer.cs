@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace BlazorWebApp.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20250807174214_CreateIdentitySchema")]
+    [Migration("20250807175504_CreateIdentitySchema")]
     partial class CreateIdentitySchema
     {
         /// <inheritdoc />

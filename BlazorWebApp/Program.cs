@@ -14,9 +14,9 @@ builder.Services.AddRazorComponents()
 
 // Configure DbContext with PostgreSQL
 builder.Configuration.AddEnvironmentVariables();
-// var connectionString = builder.Configuration["POSTGRES_CONNECTION_STRING"];
+var connectionString = builder.Configuration["POSTGRES_CONNECTION_STRING"];
 builder.Services.AddDbContextPool<ApplicationDbContext>(options =>
-    options.UseNpgsql("Host=localhost;Port=5444;Database=postgres;Username=heattracker;Password=heattracker"));
+    options.UseNpgsql(connectionString));
 
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityUserAccessor>();
