@@ -1,6 +1,7 @@
-@page "/temperature-test"
-@inject InfluxService InfluxService
 
+@page "/temperature-test"
+
+<!--
 <h3 class="text-lg font-bold mb-2">Newest Temperature Data</h3>
 
 @if (readings is null) {
@@ -26,12 +27,4 @@ else {
         </tbody>
     </table>
 }
-
-@code {
-    private List<TemperatureReading>? readings;
-
-    protected override async Task OnInitializedAsync() {
-        readings = await InfluxService.TestSelectTemperature();
-    }
-
-}
+-->
