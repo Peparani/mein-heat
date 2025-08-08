@@ -85,7 +85,8 @@
             .Replace("<user>", userInput.MqttUser ?? "")
             .Replace("<broker-ip>", userInput.Broker ?? "")
             .Replace("<topic-format>", userInput.Topic ?? "")
-            .Replace("<arduino-id>", userInput.ArduinoId ?? "");
+            .Replace("<arduino-id>", userInput.ArduinoId ?? "")
+            .Replace("<passwordmqtt>", userInput.MqttPass ?? "");
 
         await File.WriteAllTextAsync(outputPath, content);
 
