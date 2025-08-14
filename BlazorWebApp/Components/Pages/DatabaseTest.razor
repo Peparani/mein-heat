@@ -1,35 +1,66 @@
 @page "/DatabaseTest"
-@inject InfluxService InfluxService
+@using BlazorWebApp.Data.Services
+@rendermode InteractiveServer
+@inject IInfluxService InfluxService
 
 <h3>InfluxDB Test</h3>
 
 <button @onclick="InsertValueA">Insert Value A</button>
 <button @onclick="InsertValueB">Insert Value B</button>
+<button @onclick="ChangeMessage">Change Message</button>
+<button @onclick="AddToDb">AddToDB</button>
+<button @onclick="GetTestTime">GetTestTime</button>
 
-<p>@message</p>
+
+<input type="text" @bind="_fluxStatement" placeholder="Enter FluxStatement"/>
+
+<p>@_message</p>
+<p>@_queryResult</p>
 
 @code {
-    private string message;
+    private string _message = "Default Message";
+    private string _queryResult = "Default Result";
+    private string _fluxStatement = "";
+
+
+    private async void GetTestTime() {
+        _queryResult = await InfluxService.GetTestTime();
+        StateHasChanged();
+    }
+
+    private void ChangeMessage() {
+        _message = "Changed Message";
+        StateHasChanged();
+    }
+
+    private async Task AddToDb() {
+        var result = await InfluxService.CustomFlux(_fluxStatement);
+        Console.WriteLine(result);
+        _queryResult = result ?? "No Query Result!";
+        StateHasChanged();
+    }
 
     private async Task InsertValueA() {
         try {
             Console.WriteLine("InsertValueA");
-            await InfluxService.testing();
-            message = "Inserted sensor-a with 22.5°C";
+            await InfluxService.Testing();
+            _message = "Inserted sensor-a with 22.5°C";
+            StateHasChanged();
         }
         catch (Exception ex) {
-            message = $"Error: {ex.Message}";
+            _message = $"Error: {ex.Message}";
         }
     }
 
     private async Task InsertValueB() {
         try {
             Console.WriteLine("InsertValueB");
-            await InfluxService.testing();
-            message = "Inserted sensor-b with 18.9°C";
+            await InfluxService.Testing();
+            _message = "Inserted sensor-b with 18.9°C";
+            StateHasChanged();
         }
         catch (Exception ex) {
-            message = $"Error: {ex.Message}";
+            _message = $"Error: {ex.Message}";
         }
     }
 
