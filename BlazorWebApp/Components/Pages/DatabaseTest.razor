@@ -5,8 +5,6 @@
 
 <h3>InfluxDB Test</h3>
 
-<button @onclick="InsertValueA">Insert Value A</button>
-<button @onclick="InsertValueB">Insert Value B</button>
 <button @onclick="ChangeMessage">Change Message</button>
 <button @onclick="AddToDb">AddToDB</button>
 <button @onclick="GetTestTime">GetTestTime</button>
@@ -38,30 +36,6 @@
         Console.WriteLine(result);
         _queryResult = result ?? "No Query Result!";
         StateHasChanged();
-    }
-
-    private async Task InsertValueA() {
-        try {
-            Console.WriteLine("InsertValueA");
-            await InfluxService.Testing();
-            _message = "Inserted sensor-a with 22.5°C";
-            StateHasChanged();
-        }
-        catch (Exception ex) {
-            _message = $"Error: {ex.Message}";
-        }
-    }
-
-    private async Task InsertValueB() {
-        try {
-            Console.WriteLine("InsertValueB");
-            await InfluxService.Testing();
-            _message = "Inserted sensor-b with 18.9°C";
-            StateHasChanged();
-        }
-        catch (Exception ex) {
-            _message = $"Error: {ex.Message}";
-        }
     }
 
 }
