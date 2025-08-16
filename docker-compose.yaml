@@ -1,45 +1,55 @@
 ﻿services:
-  blazorwebapp:
-    image: blazorwebapp
-    container_name: heattracker_blazorwebapp
-    build:
-      context: .
-      dockerfile: BlazorWebApp/Dockerfile
-    ports:
-      - ${BLAZOR_PORT}:${BLAZOR_PORT} #port local:container
-    environment:
-      - POSTGRES_CONNECTION_STRING=Host=postgresql;Port=${POSTGRES_PORT};Database=${POSTGRES_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASS}
-      - ASPNETCORE_URLS=http://+:${BLAZOR_PORT}
-      - ASPNETCORE_ENVIRONMENT=Development
-      - INFLUXDB__HOST=http://${INFLUXDB_HOST}:${INFLUXDB_PORT}
-      - INFLUXDB__TOKEN=${INFLUXDB_TOKEN}
-      - INFLUXDB__ORG=${INFLUXDB_ORG}
-      - INFLUXDB__BUCKET=${INFLUXDB_BUCKET}
   
   postgresql:
     image: postgres:14
     container_name: heattracker_postgresql
     ports:
-      - ${POSTGRES_PORT}:${POSTGRES_PORT}
+      - ${POSTGRES_PORT}:5432
     environment:
-      - POSTGRES_DB=${POSTGRES_NAME}
-      - POSTGRES_USER=${POSTGRES_ADMIN_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_ADMIN_PASS}
+      POSTGRES_DB: ${POSTGRES_NAME}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASS}
     volumes:
       - postgresql:/var/lib/postgresql/data
       - ./postgres:/docker-entrypoint-initdb.d
-
+  
+  migration:
+    container_name: heattracker_dbmigration
+    build:
+      context: .
+      dockerfile: BlazorWebApp/Dockerfile.dbmigration
+    depends_on:
+      - postgresql
+    environment:
+      CONNECTION_STRING: "Host=postgresql;Port=5432;Database=${POSTGRES_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASS}"
+    restart: "no"  
+    entrypoint: ["/app/db-migrations.sh"]
+  
+  blazorwebapp:
+    container_name: heattracker_blazorwebapp
+    depends_on:
+      - postgresql
+      - migration
+    build:
+      context: .
+      dockerfile: BlazorWebApp/Dockerfile
+    ports:
+      - ${BLAZOR_PORT}:8080 #port local:container
+    environment:
+      POSTGRES_CONNECTION_STRING: Host=postgresql;Port=5432;Database=${POSTGRES_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASS}
+      ASPNETCORE_ENVIRONMENT: Development
+  
   influxdb2:
     image: influxdb:2
     container_name: heattracker_influxdb2
     ports:
-      - ${INFLUXDB_PORT}:${INFLUXDB_PORT}
+      - ${INFLUXDB_PORT}:8086
     environment:
-      - DOCKER_INFLUXDB_INIT_MODE=setup
-      - DOCKER_INFLUXDB_INIT_USERNAME=${INFLUXDB_USERNAME}
-      - DOCKER_INFLUXDB_INIT_PASSWORD=${INFLUXDB_PASSWORD}
-      - DOCKER_INFLUXDB_INIT_ORG=${INFLUXDB_ORG}
-      - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUXDB_BUCKET}
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUXDB_USERNAME}
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET}
     volumes:
       - influxdb2:/var/lib/influxdb2:rw
     
@@ -49,15 +59,15 @@
     depends_on:
       - influxdb2
     environment:
-      - INFLUXDB_HOST=${INFLUXDB_HOST}
-      - INFLUXDB_ORG=${INFLUXDB_ORG}
-      - INFLUXDB_PORT=${INFLUXDB_PORT}
-      - INFLUXDB_TOKEN=${INFLUXDB_TOKEN}
-      - INFLUXDB_BUCKET=${INFLUXDB_BUCKET}
-      - TELEGRAF_COLLECTION_INTERVAL=${TELEGRAF_COLLECTION_INTERVAL}
-      - MQTT_USERNAME=${MQTT_USERNAME}
-      - MQTT_PASSWORD=${MQTT_PASSWORD}
-      - HOSTNAME=telegraf
+      INFLUXDB_HOST: ${INFLUXDB_HOST}
+      INFLUXDB_ORG: ${INFLUXDB_ORG}
+      INFLUXDB_PORT: ${INFLUXDB_PORT}
+      INFLUXDB_TOKEN: ${INFLUXDB_TOKEN}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET}
+      TELEGRAF_COLLECTION_INTERVAL: ${TELEGRAF_COLLECTION_INTERVAL}
+      MQTT_USERNAME: ${MQTT_USERNAME}
+      MQTT_PASSWORD: ${MQTT_PASSWORD}
+      HOSTNAME: telegraf
     volumes:
       - ./telegraf/telegraf.conf:/etc/telegraf/telegraf.conf
     restart: unless-stopped
