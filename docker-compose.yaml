@@ -57,7 +57,7 @@
       DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN}
     volumes:
       - influxdb2:/var/lib/influxdb2:rw
-      - ./influx:/influx/
+      - ./influx:/docker-entrypoint-initdb.d/
 
   telegraf:
     container_name: heattracker_telegraf
