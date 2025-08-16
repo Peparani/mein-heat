@@ -1,5 +1,5 @@
 option orgName = "Gruppe3"
-option originBucket = "5min"
+option originBucket = "30min"
 option targetBucket = "3h"
 
 option task = {
