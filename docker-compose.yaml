@@ -23,7 +23,7 @@
     environment:
       CONNECTION_STRING: "Host=postgresql;Port=5432;Database=${POSTGRES_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASS}"
     restart: "no"  
-    entrypoint: ["/app/db-migrations.sh"]
+    entrypoint: ["/app/migration-postgresql.sh"]
   
   blazorwebapp:
     container_name: heattracker_blazorwebapp
@@ -50,6 +50,7 @@
       DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD}
       DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG}
       DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN}
     volumes:
       - influxdb2:/var/lib/influxdb2:rw
     
