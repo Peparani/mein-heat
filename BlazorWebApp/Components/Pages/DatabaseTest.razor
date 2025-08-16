@@ -1,16 +1,23 @@
 @page "/DatabaseTest"
+@using BlazorWebApp.Data.Models
 @using BlazorWebApp.Data.Services
 @rendermode InteractiveServer
 @inject IInfluxService InfluxService
 
 <h3>InfluxDB Test</h3>
 
+
+<input type="text" @bind="_fluxStatement" placeholder="Enter Flux Statement" style="width: 400px;"/>
+<input type="text" @bind="_measurement" placeholder="Measurement"/>
+<input type="text" @bind="_fieldValue" placeholder="Field Value"/>
+
 <button @onclick="ChangeMessage">Change Message</button>
-<button @onclick="AddToDb">AddToDB</button>
+<button @onclick="AddToDb">Custom Flux Query</button>
 <button @onclick="GetTestTime">GetTestTime</button>
-
-
-<input type="text" @bind="_fluxStatement" placeholder="Enter FluxStatement"/>
+<button @onclick="WritePoint">Write Point</button>
+<button @onclick="QueryMeasurement">Query Measurement</button>
+<button @onclick="UpdatePoint">Update Point</button>
+<button @onclick="DeletePoints">Delete Points</button>
 
 <p>@_message</p>
 <p>@_queryResult</p>
@@ -19,7 +26,9 @@
     private string _message = "Default Message";
     private string _queryResult = "Default Result";
     private string _fluxStatement = "";
-
+    private string _measurement = "mqtt_consumer";
+    private string _fieldValue = "42";
+    private readonly DateTime _timestampToUpdate = DateTime.UtcNow;
 
     private async void GetTestTime() {
         _queryResult = await InfluxService.GetTestTime();
@@ -35,6 +44,63 @@
         var result = await InfluxService.CustomFlux(_fluxStatement);
         Console.WriteLine(result);
         _queryResult = result ?? "No Query Result!";
+        StateHasChanged();
+    }
+
+    private async Task WritePoint() {
+        var point = new InfluxPoint(
+            "heattracker",
+            _measurement,
+            new Dictionary<string, string> { { "host", "telegraf" }, { "topic", "dhbw/test" } },
+            new Dictionary<string, object> { { "value_0", float.Parse(_fieldValue) } },
+            DateTime.UtcNow
+        );
+
+        await InfluxService.WritePointAsync(point);
+        _queryResult = "Point written";
+        Console.WriteLine("Points written");
+        Console.WriteLine(point.Fields);
+        Console.WriteLine(float.Parse(_fieldValue));
+        StateHasChanged();
+    }
+
+    private async Task QueryMeasurement() {
+        var points = await InfluxService.QueryMeasurementAsync(_measurement, "value_0", DateTime.UtcNow.AddHours(-1));
+        _queryResult = string.Join("<br>", points.Select(p => $"{p.Timestamp}: {p.Fields["value_0"]}"));
+        StateHasChanged();
+    }
+
+    private async Task UpdatePoint() {
+        var oldPoint = new InfluxPoint(
+            "heattracker",
+            _measurement,
+            new Dictionary<string, string> { { "host", "telegraf" }, { "topic", "dhbw/test" } },
+            new Dictionary<string, object> { { "value_0", float.Parse(_fieldValue) } },
+            _timestampToUpdate
+        );
+
+        var newPoint = new InfluxPoint(
+            "heattracker",
+            _measurement,
+            new Dictionary<string, string> { { "host", "telegraf" }, { "topic", "dhbw/test" } },
+            new Dictionary<string, object> { { "value_0", 3.0f } },
+            _timestampToUpdate
+        );
+
+        await InfluxService.UpdatePointAsync(oldPoint, newPoint);
+        _queryResult = "Point updated";
+        Console.WriteLine("Pointsupdate");
+        StateHasChanged();
+    }
+
+    private async Task DeletePoints() {
+        var start = DateTime.UtcNow.AddMinutes(-120);
+        var stop = DateTime.UtcNow;
+        var tagFilters = new Dictionary<string, string> { { "host", "telegraf" }, { "topic", "dhbw/test" } };
+
+        await InfluxService.DeletePointsAsync(_measurement, start, stop, tagFilters);
+        _queryResult = "Points deleted";
+        Console.WriteLine("Points deleted");
         StateHasChanged();
     }
 

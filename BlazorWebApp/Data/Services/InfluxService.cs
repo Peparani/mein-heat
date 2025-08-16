@@ -1,13 +1,11 @@
 using System.Text;
+using BlazorWebApp.Data.Models;
 using InfluxDB.Client;
+using InfluxDB.Client.Api.Domain;
+using InfluxDB.Client.Writes;
 
 
 namespace BlazorWebApp.Data.Services;
-
-public interface IInfluxService {
-    Task<string?> CustomFlux(string flux);
-    Task<string> GetTestTime();
-}
 
 public class InfluxService : IInfluxService, IDisposable {
     private readonly string _bucket;
@@ -33,7 +31,7 @@ public class InfluxService : IInfluxService, IDisposable {
     }
 
     public void Dispose() {
-        _client.Dispose();
+        _client?.Dispose();
     }
 
     public async Task<string?> CustomFlux(string flux) {
@@ -67,5 +65,78 @@ public class InfluxService : IInfluxService, IDisposable {
         Console.WriteLine("Result: ");
         Console.Write(sb.ToString());
         return sb.ToString();
+    }
+
+    public async Task WritePointAsync(InfluxPoint point) {
+        var pd = PointData.Measurement(point.Measurement);
+        pd = point.Tags.Aggregate(pd, (current, tag) => current.Tag(tag.Key, tag.Value));
+        pd = point.Fields.Aggregate(pd, (current, field) => current.Field(field.Key, field.Value));
+        pd = pd.Timestamp(point.Timestamp, WritePrecision.Ns);
+
+        await _writeApi.WritePointAsync(pd, point.Bucket, _org);
+    }
+
+
+    public async Task<IEnumerable<InfluxPoint>> QueryAsync(string flux) {
+        var tables = await _queryApi.QueryAsync(flux, _org);
+        var results = new List<InfluxPoint>();
+
+        foreach (var table in tables)
+        foreach (var fluxRecord in table.Records) {
+            var measurement = fluxRecord.GetMeasurement() ?? "unknown";
+            var bucket = _bucket; // bucket isn't in query results
+
+            var tags = fluxRecord.Values
+                .Where(kv => kv.Key != "_value" && kv.Key != "_field" && kv.Key != "_measurement" && kv.Key != "_time")
+                .ToDictionary(kv => kv.Key, kv => kv.Value?.ToString() ?? "");
+
+            var fields = new Dictionary<string, object> {
+                { fluxRecord.GetField(), fluxRecord.GetValue()! }
+            };
+
+            var time = fluxRecord.GetTimeInDateTime().GetValueOrDefault();
+
+            results.Add(new InfluxPoint(bucket, measurement, tags, fields, time));
+        }
+
+        return results;
+    }
+
+
+    public async Task<IEnumerable<InfluxPoint>> QueryMeasurementAsync(string measurement, string field, DateTime start,
+        DateTime? stop = null,
+        string? bucket = null) {
+        var stopTime = stop ?? DateTime.UtcNow;
+        var useBucket = bucket ?? _bucket;
+
+        var flux = $@"
+            from(bucket: ""{useBucket}"")
+              |> range(start: {start:O}, stop: {stopTime:O})
+              |> filter(fn: (r) => r._measurement == ""{measurement}"" and r._field == ""{field}"")
+        ";
+
+        return await QueryAsync(flux);
+    }
+
+    public async Task UpdatePointAsync(InfluxPoint oldPoint, InfluxPoint newPoint) {
+        await DeletePointsAsync(
+            oldPoint.Measurement,
+            oldPoint.Timestamp,
+            oldPoint.Timestamp.AddTicks(1),
+            oldPoint.Tags,
+            oldPoint.Bucket
+        );
+        await WritePointAsync(newPoint);
+    }
+
+    public async Task DeletePointsAsync(string measurement, DateTime start, DateTime stop,
+        Dictionary<string, string>? tagFilters = null,
+        string? bucket = null) {
+        var predicate = $"_measurement=\"{measurement}\"";
+
+        if (tagFilters != null && tagFilters.Any())
+            predicate += " AND " + string.Join(" AND ", tagFilters.Select(t => $"{t.Key}=\"{t.Value}\""));
+
+        await _deleteApi.Delete(start, stop, predicate, bucket ?? _bucket, _org);
     }
 }
