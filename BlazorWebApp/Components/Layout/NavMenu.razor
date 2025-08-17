@@ -12,45 +12,46 @@
 
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="nav flex-column">
-    @foreach (var id in roomIds)
-    {
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="@($"/room/{id}")" Match="NavLinkMatch.Prefix">
-                <span aria-hidden="true"></span> Raum @id
-            </NavLink>
-        </div>
-    }
-    <div class ="nav-item px-3">
-        <NavLink class="nav-link" href="/arduino/config" Match="NavLinkMatch.Prefix">
-            <span aria-hidden="true"></span> Download Config
-        </NavLink>
-    </div>
-    <div class="nav-item px-3">
-        <NavLink class="nav-link" href="/DatabaseTest" Match="NavLinkMatch.All">
-            <span aria-hidden="true"></span> Database Test
-        </NavLink>
-    </div>
+        <AuthorizeView>
+            <Authorized>
+            @foreach (var id in roomIds) {
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="@($"/room/{id}")" Match="NavLinkMatch.Prefix">
+                        <span aria-hidden="true"></span> Raum @id
+                    </NavLink>
+                </div>
+            }
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="/arduino/config" Match="NavLinkMatch.Prefix">
+                    <span aria-hidden="true"></span> Download Config
+                </NavLink>
+            </div>
+            </Authorized>
+        </AuthorizeView>
     </nav>
 </div>
 
 @code {
     private string? currentUrl;
-    private readonly int numberOfRooms = 3;
+    private int numberOfRooms = 3;
     private List<int> roomIds = new();
 
-    protected override void OnInitialized() {
+    protected override void OnInitialized()
+    {
         currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
         NavigationManager.LocationChanged += OnLocationChanged;
 
         roomIds = Enumerable.Range(1, numberOfRooms).ToList();
     }
 
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) {
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
         currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
         StateHasChanged();
     }
 
-    public void Dispose() {
+    public void Dispose()
+    {
         NavigationManager.LocationChanged -= OnLocationChanged;
     }
 

@@ -14,8 +14,7 @@ RUN dotnet build "./BlazorWebApp.csproj" -c Debug
 RUN dotnet tool install --global dotnet-ef
 ENV PATH="$PATH:/root/.dotnet/tools"
 
-
-COPY BlazorWebApp/db-migrations.sh /app/db-migrations.sh
-RUN chmod +x /app/db-migrations.sh
+COPY scripts/migration-postgresql.sh /app/migration-postgresql.sh
+RUN chmod +x /app/migration-postgresql.sh
 
 ENTRYPOINT ["dotnet", "BlazorWebApp.dll"]
