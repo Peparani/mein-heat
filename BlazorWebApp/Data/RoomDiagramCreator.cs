@@ -22,7 +22,7 @@ public class TimeDataPoint<T> {
 }
 
 public interface IRoomDiagramCreator {
-    Task<LineConfig> GenerateConfig(TimeInterval timeInterval, int roomID);
+    Task<LineConfig> GenerateConfig(TimeInterval timeInterval, int roomId);
     Task<LineConfig> CreateLineChart();
 }
 
@@ -33,7 +33,7 @@ public class RoomDiagramCreator : IRoomDiagramCreator {
         _influxService = service;
     }
 
-    public async Task<LineConfig> GenerateConfig(TimeInterval timeInterval, int roomID) {
+    public async Task<LineConfig> GenerateConfig(TimeInterval timeInterval, int roomId) {
         var lineConfig = new LineConfig {
             Options = new LineOptions {
                 Responsive = true,
@@ -94,9 +94,27 @@ public class RoomDiagramCreator : IRoomDiagramCreator {
         // dataset
 
         // Query your data
+        string queryBucket;
+        switch (timeInterval) {
+            case TimeInterval.FiveMinutes:
+                queryBucket = "5min";
+                break;
+
+            case TimeInterval.ThirtyMinutes:
+                queryBucket = "30min";
+                break;
+
+            case TimeInterval.ThreeHours:
+                queryBucket = "3h";
+                break;
+
+            default:
+                throw new NotImplementedException("This TimeInterval case is not implemented yet.");
+        }
+
         var queryResult =
             await _influxService.QueryMeasurementAsync("mqtt_consumer", "value_0", DateTime.UtcNow.AddHours(-1),
-                roomId: 2);
+                roomId, bucket: queryBucket);
         Console.WriteLine(queryResult.ToString());
         Console.WriteLine("post query");
         var points = queryResult.Select(p =>

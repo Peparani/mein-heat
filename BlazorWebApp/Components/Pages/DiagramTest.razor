@@ -13,41 +13,68 @@
 
 <h3>Chart.jsBlazor Test</h3>
 
-<Chart Config="_pieConfig"></Chart>
-<Chart Config="_lineConfig"></Chart>
-<Chart Config="_queryConfig"></Chart>
-
-@if (_queryConfigV2 != null) {
-    <Chart Config="_queryConfigV2"></Chart>
+@if (_pieConfig != null) {
+    <Chart Config="_pieConfig"></Chart>
 }
-else {
-    <p>suck it</p>
+@if (_lineConfig != null) {
+    <Chart Config="_lineConfig"></Chart>
+}
+@if (_queryConfig != null) {
+    <Chart Config="_queryConfig"></Chart>
+}
+@if (_queryConfigRoom2 != null) {
+    <p> Room 2</p>
+    <Chart Config="_queryConfigRoom2"></Chart>
+}
+
+@if (_queryConfigRoom1 != null) {
+    <p> Room 2</p>
+    <Chart Config="_queryConfigRoom1"></Chart>
+}
+
+@if (_queryConfigRoom2Interval30 != null) {
+    <p> Room 2</p>
+    <Chart Config="_queryConfigRoom2Interval30"></Chart>
 }
 
 @code {
 
-    private PieConfig _pieConfig;
-    private LineConfig _lineConfig;
-    private LineConfig _queryConfig;
-    private LineConfig? _queryConfigV2;
+    private PieConfig? _pieConfig;
+    private LineConfig? _lineConfig;
+    private LineConfig? _queryConfig;
+    private LineConfig? _queryConfigRoom2;
+    private LineConfig? _queryConfigRoom1;
+    private LineConfig? _queryConfigRoom2Interval30;
 
     protected override void OnInitialized() {
-        initPieChart();
+        // initPieChart();
         initLineChart();
-        initQuery();
-        initQueryV2();
+        // initQuery();
+        initQueryRoom2();
+        initQueryRoom1();
+        initQueryRoom2Interval30();
     }
 
-    private async void initQueryV2() {
-        Console.WriteLine("InitQueryV2");
-        Console.WriteLine("InitQueryV2");
+    private async void initQueryRoom1() {
+        var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
+        _queryConfigRoom1 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, 1);
+        StateHasChanged();
+    }
+
+    private async void initQueryRoom2Interval30() {
+        var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
+        _queryConfigRoom2Interval30 = await roomDiagramCreator.GenerateConfig(TimeInterval.ThirtyMinutes, 2);
+        StateHasChanged();
+    }
+
+    private async void initQueryRoom2() {
         Console.WriteLine("InitQueryV2");
         try {
             Console.WriteLine("InitQueryV2 internal");
             var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
             Console.WriteLine("InitQueryV2 After adding the RoomDiagramCreator");
             // _queryConfig = await roomDiagramCreator.CreateLineChart();
-            _queryConfigV2 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, 1);
+            _queryConfigRoom2 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, 2);
             Console.WriteLine("InitQueryV2 After awaiting");
             StateHasChanged();
             Console.WriteLine("InitQueryV2 After state has changed");
