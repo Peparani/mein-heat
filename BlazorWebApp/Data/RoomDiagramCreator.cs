@@ -11,16 +11,6 @@ using ChartJs.Blazor.Util;
 
 namespace BlazorWebApp.Data;
 
-public class TimeDataPoint<T> {
-    public TimeDataPoint(DateTime x, T y) {
-        X = x;
-        Y = y;
-    }
-
-    public DateTime X { get; set; }
-    public T Y { get; set; }
-}
-
 public interface IRoomDiagramCreator {
     Task<LineConfig> GenerateConfig(TimeInterval timeInterval, int roomId);
 }
@@ -65,42 +55,47 @@ public class RoomDiagramCreator : IRoomDiagramCreator {
 
         // dataset
         string queryBucket;
+        DateTime startDateTime;
         switch (timeInterval) {
             case TimeInterval.FiveMinutes:
                 queryBucket = "5min";
+                startDateTime = DateTime.UtcNow.AddDays(-1);
                 break;
 
             case TimeInterval.ThirtyMinutes:
                 queryBucket = "30min";
+                startDateTime = DateTime.UtcNow.AddDays(-30);
                 break;
 
             case TimeInterval.ThreeHours:
                 queryBucket = "3h";
+                startDateTime = DateTime.UtcNow.AddDays(-180);
                 break;
 
             default:
                 throw new NotImplementedException("This TimeInterval case is not implemented yet.");
         }
 
-        var queryResult =
-            await _influxService.QueryMeasurementAsync("mqtt_consumer", "value_0", DateTime.UtcNow.AddHours(-1),
-                roomId, bucket: queryBucket);
-        var points = queryResult.Select(p =>
-            new TimeDataPoint<float>(p.Timestamp, float.Parse(p.Fields["value_0"].ToString())));
-        var dataPoints = new List<TimeDataPoint<float>>();
-        foreach (var point in points) {
-            var timestamp = point.X;
-            var value = point.Y;
+        var queryResult = await _influxService.QueryMeasurementAsync(
+            "mqtt_consumer",
+            "value_0",
+            startDateTime,
+            roomId,
+            bucket: queryBucket);
 
-            // x = timestamp, y = temperature
-            dataPoints.Add(new TimeDataPoint<float>(timestamp, value));
-        }
+        var dataPoints = queryResult
+            .Select(p => new TimeDataPoint<float>(
+                p.Timestamp,
+                float.Parse(p.Fields["value_0"].ToString())
+            ))
+            .ToList();
 
         var dataset = new LineDataset<TimeDataPoint<float>>(dataPoints) {
             Label = "Temperature",
             BorderColor = ColorUtil.ColorHexString(75, 192, 192),
             Fill = false
         };
+
         lineConfig.Data.Datasets.Add(dataset);
         return lineConfig;
     }
