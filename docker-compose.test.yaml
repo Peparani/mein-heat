@@ -1,0 +1,47 @@
+services:
+
+  postgresql:
+    image: postgres:14
+    container_name: heattracker_postgresql-test
+    environment:
+      POSTGRES_DB: ${POSTGRES_NAME}
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASS}
+    volumes:
+      - ./postgres:/docker-entrypoint-initdb.d
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - 5455:5432
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_ADMIN_USER}", "-d", "${POSTGRES_NAME}"]
+      interval: 2s
+      timeout: 5s
+      retries: 10
+    networks:
+      - heattracker-test-net
+
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.Tests
+    container_name: blazor-tests
+    environment:
+      - POSTGRES_CONNECTION_STRING=Host=postgresql;Port=5432;Database=${POSTGRES_NAME};Username=${POSTGRES_ADMIN_USER};Password=${POSTGRES_ADMIN_PASS}
+      - ASPNETCORE_URLS=http://+:5000
+      - ASPNETCORE_ENVIRONMENT=Development
+      - INFLUXDB__HOST=http://${INFLUXDB_HOST}:${INFLUXDB_HTTP_PORT}
+      - INFLUXDB__TOKEN=${INFLUXDB_TOKEN}
+      - INFLUXDB__ORG=${INFLUXDB_ORG}
+      - INFLUXDB__BUCKET=${INFLUXDB_BUCKET}
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    networks:
+      - heattracker-test-net
+
+volumes:
+  pgdata:
+
+networks:
+  heattracker-test-net:
+    driver: bridge

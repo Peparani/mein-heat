@@ -1,0 +1,26 @@
+# STAGE 1: Restore & Build
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+
+WORKDIR /app
+
+# Copy solution and restore
+COPY ./HeatTracker.sln ./
+COPY ./BlazorWebApp ./BlazorWebApp
+COPY ./Tests ./Tests
+COPY ./dotnet-migration-test.sh ./
+
+#Install dotnet-ef
+RUN dotnet tool install --global dotnet-ef --version 9.0.0
+ENV PATH="$PATH:/root/.dotnet/tools"
+
+RUN dotnet restore
+
+RUN dotnet build --no-restore
+
+# STAGE 2: Run Tests
+FROM build AS test
+WORKDIR /app/Tests
+
+COPY dotnet-migration-test.sh /dotnet-migration-test.sh
+RUN chmod +x /dotnet-migration-test.sh
+ENTRYPOINT ["/dotnet-migration-test.sh"]
