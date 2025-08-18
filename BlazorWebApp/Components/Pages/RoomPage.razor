@@ -1,34 +1,70 @@
 @page "/room/{RoomId:int}"
+@using BlazorWebApp.Data
+@using BlazorWebApp.Data.Models
+@using BlazorWebApp.Data.Services
+@using ChartJs.Blazor
+@using ChartJs.Blazor.LineChart
+@rendermode InteractiveServer
+@inject IInfluxService InfluxService
 
 @code {
-    [Parameter]
-    public int RoomId { get; set; }
-    private double CurrentTemperature = 22.5;
+    [Parameter] public int RoomId { get; set; }
+    private string? _currentTemperature;
+
+    readonly Dictionary<TimeInterval, (LineConfig config, bool state)> _lineConfig = new() {
+        { TimeInterval.FiveMinutes, (new LineConfig(), false) },
+        { TimeInterval.ThirtyMinutes, (new LineConfig(), false) },
+        { TimeInterval.ThreeHours, (new LineConfig(), false) }
+    };
+
+    protected override void OnInitialized() {
+        GenerateDiagrams();
+        GetCurrentTemp();
+    }
+
+    private async Task GenerateDiagrams() {
+        IRoomDiagramCreator roomDiagramCreator = new RoomDiagramCreator(InfluxService);
+        _lineConfig[TimeInterval.FiveMinutes] = (await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, RoomId), true);
+        _lineConfig[TimeInterval.ThirtyMinutes] = (await roomDiagramCreator.GenerateConfig(TimeInterval.ThirtyMinutes, RoomId), true);
+        _lineConfig[TimeInterval.ThreeHours] = (await roomDiagramCreator.GenerateConfig(TimeInterval.ThreeHours, RoomId), true);
+        StateHasChanged();
+    }
+
+    private async Task GetCurrentTemp() {
+        var results = await InfluxService.QueryMeasurementAsync(
+            "mqtt_consumer",
+            "value_0",
+            DateTime.UtcNow.AddHours(-1),
+            RoomId,
+            bucket: "heattracker"
+        );
+        var firstElem = results
+            .OrderByDescending(p => p.Timestamp)
+            .FirstOrDefault();
+        _currentTemperature = Math.Round(float.Parse(firstElem.Fields["value_0"].ToString()), 1).ToString() ?? string.Empty;
+
+        StateHasChanged();
+    }
+
 }
 
 <div class="room-layout">
     <div class="dashboard-section">
-        <div class="chart-box" draggable="true">
-            <div class="chart-header">
-                <span>5 Minuten Übersicht</span>
-                <span class="drag-icon">☰</span>
+        @foreach (var timeInterval in new[] { TimeInterval.FiveMinutes, TimeInterval.ThirtyMinutes, TimeInterval.ThreeHours }) {
+            <div class="chart-box" draggable="true">
+                <div class="chart-header">
+                    <span>@timeInterval.GetDescription() View</span>
+                    <span class="drag-icon">☰</span>
+                </div>
+
+                @{
+                    var valueTuple = _lineConfig[timeInterval];
+                }
+                @if (valueTuple.state) {
+                    <Chart Config="valueTuple.config"></Chart>
+                }
             </div>
-            <div class="chart-placeholder">[LineChart 5min]</div>
-        </div>
-        <div class="chart-box" draggable="true">
-            <div class="chart-header">
-                <span>1 Stunde Übersicht</span>
-                <span class="drag-icon">☰</span>
-            </div>
-            <div class="chart-placeholder">[LineChart 1h]</div>
-        </div>
-        <div class="chart-box" draggable="true">
-            <div class="chart-header">
-                <span>3 Stunden Übersicht</span>
-                <span class="drag-icon">☰</span>
-            </div>
-            <div class="chart-placeholder">[LineChart 3h]</div>
-        </div>
+        }
     </div>
 
     <div class="info-panel">
@@ -37,9 +73,14 @@
         <p><strong>Zugriff:</strong> Max, Sophie, Admin</p>
         <p><strong>Status:</strong> Aktiv</p>
     </div>
-    
+
     <div class="temperature-box">
         <h5>🌡 Aktuelle Temperatur</h5>
-        <p>@CurrentTemperature °C</p>
+        @if (_currentTemperature != null) {
+            <p>@_currentTemperature °C</p>
+        }
+        else {
+            <p> Nicht verfügbar</p>
+        }
     </div>
 </div>
