@@ -5,7 +5,6 @@
 @using ChartJs.Blazor
 @using ChartJs.Blazor.Common
 @using ChartJs.Blazor.LineChart
-@using ChartJs.Blazor.PieChart
 @using ChartJs.Blazor.Util
 @rendermode InteractiveServer
 @inject IInfluxService InfluxService
@@ -13,45 +12,36 @@
 
 <h3>Chart.jsBlazor Test</h3>
 
-@if (_pieConfig != null) {
-    <Chart Config="_pieConfig"></Chart>
-}
 @if (_lineConfig != null) {
     <Chart Config="_lineConfig"></Chart>
 }
-@if (_queryConfig != null) {
-    <Chart Config="_queryConfig"></Chart>
-}
-@if (_queryConfigRoom2 != null) {
-    <p> Room 2</p>
-    <Chart Config="_queryConfigRoom2"></Chart>
-}
 
 @if (_queryConfigRoom1 != null) {
-    <p> Room 2</p>
+    <p> Room 1</p>
     <Chart Config="_queryConfigRoom1"></Chart>
 }
 
+@if (_queryConfigRoom2 != null) {
+    <p> Room 2 5Min</p>
+    <Chart Config="_queryConfigRoom2"></Chart>
+}
+
 @if (_queryConfigRoom2Interval30 != null) {
-    <p> Room 2</p>
+    <p> Room 2 30min</p>
     <Chart Config="_queryConfigRoom2Interval30"></Chart>
 }
 
 @code {
 
-    private PieConfig? _pieConfig;
     private LineConfig? _lineConfig;
-    private LineConfig? _queryConfig;
-    private LineConfig? _queryConfigRoom2;
     private LineConfig? _queryConfigRoom1;
+    private LineConfig? _queryConfigRoom2;
     private LineConfig? _queryConfigRoom2Interval30;
 
     protected override void OnInitialized() {
-        // initPieChart();
         initLineChart();
-        // initQuery();
-        initQueryRoom2();
         initQueryRoom1();
+        initQueryRoom2();
         initQueryRoom2Interval30();
     }
 
@@ -68,35 +58,9 @@
     }
 
     private async void initQueryRoom2() {
-        Console.WriteLine("InitQueryV2");
-        try {
-            Console.WriteLine("InitQueryV2 internal");
-            var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
-            Console.WriteLine("InitQueryV2 After adding the RoomDiagramCreator");
-            // _queryConfig = await roomDiagramCreator.CreateLineChart();
-            _queryConfigRoom2 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, 2);
-            Console.WriteLine("InitQueryV2 After awaiting");
-            StateHasChanged();
-            Console.WriteLine("InitQueryV2 After state has changed");
-        }
-        catch (Exception e) {
-            Console.WriteLine(e);
-            // Console.WriteLine("Init Query issues manometer");
-            throw; // TODO handle exception
-        }
-    }
-
-    private async void initQuery() {
-        try {
-            var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
-            _queryConfig = await roomDiagramCreator.CreateLineChart();
-            // _queryConfig = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, 1);
-            StateHasChanged();
-        }
-        catch (Exception e) {
-            Console.WriteLine("Init Query issues manometer");
-            throw; // TODO handle exception
-        }
+        var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
+        _queryConfigRoom2 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, 2);
+        StateHasChanged();
     }
 
     private void initLineChart() {
@@ -119,33 +83,6 @@
             BorderColor = ColorUtil.ColorHexString(75, 192, 192)
         };
         _lineConfig.Data.Datasets.Add(dataset);
-    }
-
-    private void initPieChart() {
-        _pieConfig = new PieConfig {
-            Options = new PieOptions {
-                Responsive = true,
-                Title = new OptionsTitle {
-                    Display = true,
-                    Text = "ChartJs.Blazor Pie Chart"
-                }
-            }
-        };
-
-        foreach (var color in new[] { "Red", "Yellow", "Green", "Blue" }) {
-            _pieConfig.Data.Labels.Add(color);
-        }
-
-        var dataset = new PieDataset<int>(new[] { 6, 5, 3, 7 }) {
-            BackgroundColor = new[] {
-                ColorUtil.ColorHexString(255, 99, 132), // Slice 1 aka "Red"
-                ColorUtil.ColorHexString(255, 205, 86), // Slice 2 aka "Yellow"
-                ColorUtil.ColorHexString(75, 192, 192), // Slice 3 aka "Green"
-                ColorUtil.ColorHexString(54, 162, 235) // Slice 4 aka "Blue"
-            }
-        };
-
-        _pieConfig.Data.Datasets.Add(dataset);
     }
 
 }
