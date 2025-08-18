@@ -18,6 +18,7 @@
 <button @onclick="QueryMeasurement">Query Measurement</button>
 <button @onclick="UpdatePoint">Update Point</button>
 <button @onclick="DeletePoints">Delete Points</button>
+<button @onclick="TestDiagramFlux">Test Diagram Flux</button>
 
 <p>@_message</p>
 <p>@_queryResult</p>
@@ -65,7 +66,7 @@
     }
 
     private async Task QueryMeasurement() {
-        var points = await InfluxService.QueryMeasurementAsync(_measurement, "value_0", DateTime.UtcNow.AddHours(-1));
+        var points = await InfluxService.QueryMeasurementAsync(_measurement, "value_0", DateTime.UtcNow.AddHours(-1), 2);
         _queryResult = string.Join("<br>", points.Select(p => $"{p.Timestamp}: {p.Fields["value_0"]}"));
         StateHasChanged();
     }
@@ -101,6 +102,12 @@
         await InfluxService.DeletePointsAsync(_measurement, start, stop, tagFilters);
         _queryResult = "Points deleted";
         Console.WriteLine("Points deleted");
+        StateHasChanged();
+    }
+
+    private async Task TestDiagramFlux() {
+        var points = await InfluxService.QueryMeasurementAsync("mqtt_consumer", "value_0", DateTime.UtcNow.AddHours(-1), 2);
+        _queryResult = string.Join("<br>", points.Select(p => $"{p.Timestamp}: {p.Fields["value_0"]}"));
         StateHasChanged();
     }
 

@@ -1,0 +1,124 @@
+@page "/DiagramTest"
+@using BlazorWebApp.Data
+@using BlazorWebApp.Data.Models
+@using BlazorWebApp.Data.Services
+@using ChartJs.Blazor
+@using ChartJs.Blazor.Common
+@using ChartJs.Blazor.LineChart
+@using ChartJs.Blazor.PieChart
+@using ChartJs.Blazor.Util
+@rendermode InteractiveServer
+@inject IInfluxService InfluxService
+
+
+<h3>Chart.jsBlazor Test</h3>
+
+<Chart Config="_pieConfig"></Chart>
+<Chart Config="_lineConfig"></Chart>
+<Chart Config="_queryConfig"></Chart>
+
+@if (_queryConfigV2 != null) {
+    <Chart Config="_queryConfigV2"></Chart>
+}
+else {
+    <p>suck it</p>
+}
+
+@code {
+
+    private PieConfig _pieConfig;
+    private LineConfig _lineConfig;
+    private LineConfig _queryConfig;
+    private LineConfig? _queryConfigV2;
+
+    protected override void OnInitialized() {
+        initPieChart();
+        initLineChart();
+        initQuery();
+        initQueryV2();
+    }
+
+    private async void initQueryV2() {
+        Console.WriteLine("InitQueryV2");
+        Console.WriteLine("InitQueryV2");
+        Console.WriteLine("InitQueryV2");
+        try {
+            Console.WriteLine("InitQueryV2 internal");
+            var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
+            Console.WriteLine("InitQueryV2 After adding the RoomDiagramCreator");
+            // _queryConfig = await roomDiagramCreator.CreateLineChart();
+            _queryConfigV2 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, 1);
+            Console.WriteLine("InitQueryV2 After awaiting");
+            StateHasChanged();
+            Console.WriteLine("InitQueryV2 After state has changed");
+        }
+        catch (Exception e) {
+            Console.WriteLine(e);
+            // Console.WriteLine("Init Query issues manometer");
+            throw; // TODO handle exception
+        }
+    }
+
+    private async void initQuery() {
+        try {
+            var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
+            _queryConfig = await roomDiagramCreator.CreateLineChart();
+            // _queryConfig = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, 1);
+            StateHasChanged();
+        }
+        catch (Exception e) {
+            Console.WriteLine("Init Query issues manometer");
+            throw; // TODO handle exception
+        }
+    }
+
+    private void initLineChart() {
+        _lineConfig = new LineConfig {
+            Options = new LineOptions {
+                Responsive = true,
+                Title = new OptionsTitle {
+                    Display = true,
+                    Text = "Line Chart Test"
+                }
+            }
+        };
+
+        foreach (var index in new[] { "0", "1", "2", "3" }) {
+            _lineConfig.Data.Labels.Add(index);
+        }
+
+        var dataset = new LineDataset<float>(new[] { 22.3f, 12.4f, 15.5f, 16.7f }) {
+            Label = "Line Label",
+            BorderColor = ColorUtil.ColorHexString(75, 192, 192)
+        };
+        _lineConfig.Data.Datasets.Add(dataset);
+    }
+
+    private void initPieChart() {
+        _pieConfig = new PieConfig {
+            Options = new PieOptions {
+                Responsive = true,
+                Title = new OptionsTitle {
+                    Display = true,
+                    Text = "ChartJs.Blazor Pie Chart"
+                }
+            }
+        };
+
+        foreach (var color in new[] { "Red", "Yellow", "Green", "Blue" }) {
+            _pieConfig.Data.Labels.Add(color);
+        }
+
+        var dataset = new PieDataset<int>(new[] { 6, 5, 3, 7 }) {
+            BackgroundColor = new[] {
+                ColorUtil.ColorHexString(255, 99, 132), // Slice 1 aka "Red"
+                ColorUtil.ColorHexString(255, 205, 86), // Slice 2 aka "Yellow"
+                ColorUtil.ColorHexString(75, 192, 192), // Slice 3 aka "Green"
+                ColorUtil.ColorHexString(54, 162, 235) // Slice 4 aka "Blue"
+            }
+        };
+
+        _pieConfig.Data.Datasets.Add(dataset);
+    }
+
+}
