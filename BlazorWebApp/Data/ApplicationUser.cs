@@ -1,8 +1,10 @@
+using BlazorWebApp.Data.Entities;
 using Microsoft.AspNetCore.Identity;
+
 
 namespace BlazorWebApp.Data;
 
-// Add profile data for application users by adding properties to the ApplicationUser class
-public class ApplicationUser : IdentityUser
-{
+public class ApplicationUser : IdentityUser {
+    public List<AdminGroup> AdminGroups { get; set; } = new();
+    public List<GroupUser> GroupUsers { get; set; } = new();
 }
