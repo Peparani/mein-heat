@@ -1,19 +1,22 @@
 @page "/admin/rooms"
-@attribute [Authorize]   
+@using System.Security.Claims
+@using BlazorWebApp.Data.Services
 @using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@inject IRelationshipService RelationshipService
+@inject IUserService UserService
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
 <div class="admin-panel-container">
     <div class="admin-panel-left">
         <h1>Admin Panel – Räume verwalten</h1>
 
         <div class="rooms-grid">
-            @foreach (var room in Rooms)
-            {
+            @foreach (var room in Rooms) {
                 <div class="room-card">
                     <h2>@room.Name</h2>
                     <ul>
-                        @foreach (var user in room.Users)
-                        {
+                        @foreach (var user in room.Users) {
                             <li>@user</li>
                         }
                     </ul>
@@ -22,7 +25,7 @@
             }
         </div>
     </div>
-    
+
     <div class="admin-panel-right">
         <button class="add-room-button">+ Raum hinzufügen</button>
         <div class="pulse-glow-box">
@@ -35,36 +38,45 @@
 </div>
 
 @code {
-    private List<Room> Rooms { get; set; } = [];
+    private List<Room> Rooms { get; } = [];
+    private string? userId;
+    private string? userName;
 
-    protected override void OnInitialized()
-    {
-        Rooms =
-        [
-            new Room
-            {
-                Name = "Raum 1",
-                Users = ["User A", "User B", "User C"]
-            },
+    protected override async Task OnInitializedAsync() {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
 
-            new Room
-            {
-                Name = "Raum 2",
-                Users = ["User D", "User E"]
-            },
+        if (user.Identity?.IsAuthenticated ?? false) {
+            userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            userName = user.Identity?.Name;
+            Console.Write("Username: ");
+            Console.WriteLine(userName);
+        }
 
-            new Room
-            {
-                Name = "Raum 3",
-                Users = ["User F", "User G", "User H", "User I"]
-            }
-        ];
+        if (userId != null)
+            PopulateRooms();
     }
-    
 
-    public class Room
-    {
+
+    private async void PopulateRooms() {
+        var groups = await RelationshipService.GetAllGroupsWhereUserIsAdminAsync(userId);
+        foreach (var group in groups) {
+            var tempRoom = new Room();
+            tempRoom.Name = group.Name;
+            var applicationUsers = await RelationshipService.GetAllUsersInGroupAsync(group.GroupId);
+            foreach (var user in applicationUsers) {
+                if (user.UserName != null) tempRoom.Users.Add(user.UserName);
+            }
+
+            Rooms.Add(tempRoom);
+        }
+
+        StateHasChanged();
+    }
+
+    public class Room {
         public string Name { get; set; }
         public List<string> Users { get; set; }
     }
+
 }
