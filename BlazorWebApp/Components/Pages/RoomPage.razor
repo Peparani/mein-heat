@@ -1,4 +1,6 @@
 @page "/room/{RoomId:int}"
+@attribute [Authorize]   
+@using Microsoft.AspNetCore.Authorization
 
 @code {
     [Parameter]

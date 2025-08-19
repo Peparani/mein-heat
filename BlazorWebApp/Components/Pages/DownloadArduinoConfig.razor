@@ -1,5 +1,8 @@
 @page "/arduino/config"
 @inject IWebHostEnvironment Env
+@attribute [Authorize]   
+@using Microsoft.AspNetCore.Authorization
+
 
 <div class="config-container">
     <h1>Arduino Konfiguration erstellen</h1>
