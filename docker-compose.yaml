@@ -21,7 +21,7 @@ services:
     depends_on:
       - postgresql
     environment:
-      CONNECTION_STRING: "Host=postgresql;Port=5432;Database=${POSTGRES_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASS}"
+      CONNECTION_STRING: "Host=postgresql;Port=5432;Database=${POSTGRES_NAME};Username=${POSTGRES_ADMIN_USER};Password=${POSTGRES_ADMIN_PASS}"
     restart: "no"  
     entrypoint: ["/app/migration-postgresql.sh"]
   
