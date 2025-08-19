@@ -12,19 +12,22 @@
 
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="nav flex-column">
-    @foreach (var id in roomIds)
-    {
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="@($"/room/{id}")" Match="NavLinkMatch.Prefix">
-                <span aria-hidden="true"></span> Raum @id
-            </NavLink>
-        </div>
-    }
-    <div class ="nav-item px-3">
-        <NavLink class="nav-link" href="/arduino/config" Match="NavLinkMatch.Prefix">
-            <span aria-hidden="true"></span> Download Config
-        </NavLink>
-    </div>
+        <AuthorizeView>
+            <Authorized>
+            @foreach (var id in roomIds) {
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="@($"/room/{id}")" Match="NavLinkMatch.Prefix">
+                        <span aria-hidden="true"></span> Raum @id
+                    </NavLink>
+                </div>
+            }
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="/arduino/config" Match="NavLinkMatch.Prefix">
+                    <span aria-hidden="true"></span> Download Config
+                </NavLink>
+            </div>
+            </Authorized>
+        </AuthorizeView>
     </nav>
 </div>
 

@@ -1,40 +1,36 @@
-﻿@inherits LayoutComponentBase
+﻿@using Microsoft.AspNetCore.Components.Authorization
+@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu/>
-    </div>
-
-    <main>
-        <div class="top-row px-4">
-            <div class="left-actions">
-                <NavLink class="btn btn-light" href="/admin/rooms">Admin Panel - Rooms</NavLink>
-                <NavLink class="btn btn-light" href="/admin/users">Admin Panel - Users</NavLink>
+<AuthorizeView>
+    <Authorized>
+        <div class="page">
+            <div class="sidebar">
+                <NavMenu />
             </div>
-            <AuthorizeView>
-                <Authorized>
-                    <div class="auth-actions">
-                        <NavLink class="btn btn-outline-light me-2" href="Account/Manage">My Account</NavLink>
-                        <form action="Account/Logout" method="post" class="d-inline">
-                            <AntiforgeryToken/>
-                            <button type="submit" class="btn btn-light">Logout</button>
-                        </form>
-                    </div>
-                </Authorized>
-                <NotAuthorized>
-                    <div class="auth-actions">
-                        <NavLink class="btn btn-light" href="Account/Register">Register</NavLink>
-                        <NavLink class="btn btn-light" href="Account/Login">Login</NavLink>
-                    </div>
-                </NotAuthorized>
-            </AuthorizeView>
-        </div>
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
-</div>
+            <main>
+                <div class="top-row px-4">
+                    <div class="left-actions">
+                        <NavLink class="btn btn-light" href="/admin/rooms">Admin Panel - Rooms</NavLink>
+                        <NavLink class="btn btn-light" href="/admin/users">Admin Panel - Users</NavLink>
+                    </div>
+                    <div class="auth-actions">
+                        <NavLink class="btn btn-outline-light me-2" href="/Account/Manage">My Account</NavLink>
+                        <NavLink class="btn btn-light" href="/Account/Logout">Logout</NavLink>
+                    </div>
+                </div>
+
+                <article class="content px-4">
+                    @Body
+                </article>
+            </main>
+        </div>
+    </Authorized>
+
+    <NotAuthorized>
+        @Body
+    </NotAuthorized>
+</AuthorizeView>
 
 <div id="blazor-error-ui" data-nosnippet>
     An unhandled error has occurred.

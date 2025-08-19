@@ -21,6 +21,8 @@
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
             <PrivateAssets>all</PrivateAssets>
         </PackageReference>
+        <PackageReference Include="InfluxDB.Client" Version="4.19.0-dev.15190" />
+
     </ItemGroup>
 
     <ItemGroup>

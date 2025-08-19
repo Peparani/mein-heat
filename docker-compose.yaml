@@ -1,4 +1,4 @@
-﻿services:
+services:
   
   postgresql:
     image: postgres:14
@@ -23,7 +23,7 @@
     environment:
       CONNECTION_STRING: "Host=postgresql;Port=5432;Database=${POSTGRES_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASS}"
     restart: "no"  
-    entrypoint: ["/app/db-migrations.sh"]
+    entrypoint: ["/app/migration-postgresql.sh"]
   
   blazorwebapp:
     container_name: heattracker_blazorwebapp
@@ -38,9 +38,13 @@
     environment:
       POSTGRES_CONNECTION_STRING: Host=postgresql;Port=5432;Database=${POSTGRES_NAME};Username=${POSTGRES_USER};Password=${POSTGRES_PASS}
       ASPNETCORE_ENVIRONMENT: Development
-  
+      InfluxDB__Host: http://${INFLUXDB_HOST}:${INFLUXDB_PORT}
+      InfluxDB__Token: ${INFLUXDB_TOKEN}
+      InfluxDB__Bucket: ${INFLUXDB_BUCKET}
+      InfluxDB__Org: ${INFLUXDB_ORG}
+
   influxdb2:
-    image: influxdb:2
+    image: influxdb:2.7
     container_name: heattracker_influxdb2
     ports:
       - ${INFLUXDB_PORT}:8086
@@ -50,9 +54,11 @@
       DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD}
       DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG}
       DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN}
     volumes:
       - influxdb2:/var/lib/influxdb2:rw
-    
+      - ./influx:/docker-entrypoint-initdb.d/
+
   telegraf:
     container_name: heattracker_telegraf
     image: telegraf

@@ -10,12 +10,12 @@ main {
 }
 
 .sidebar {
-    background-color: #1A2A80; 
+    background-color: #1A2A80;
     color: white;
 }
 
 .top-row {
-    background-color: #3B38A0; 
+    background-color: #3B38A0;
     border-bottom: 1px solid #7A85C1;
     justify-content: space-between;
     height: 3.5rem;
@@ -24,42 +24,42 @@ main {
     color: #fff;
 }
 
-    .top-row ::deep a, .top-row ::deep .btn-link {
-        white-space: nowrap;
-        margin-left: 1.5rem;
-        text-decoration: none;
-        color: #B2B0E8;
-        transition: color 0.2s ease;
-    }
+.top-row ::deep a, .top-row ::deep .btn-link {
+    white-space: nowrap;
+    margin-left: 1.5rem;
+    text-decoration: none;
+    color: #B2B0E8;
+    transition: color 0.2s ease;
+}
 
-    .top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
-        text-decoration: underline;
-        color: #ffffff;
-    }
+.top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
+    text-decoration: underline;
+    color: #ffffff;
+}
 
-    .top-row ::deep a:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
+.top-row ::deep a:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 
-    .top-row ::deep .btn {
-        background-color: #7A85C1;
-        color: #ffffff;
-        border: none;
-        transition: background-color 0.2s ease, transform 0.1s ease;
-    }
+.top-row ::deep .btn {
+    background-color: #7A85C1;
+    color: #ffffff;
+    border: none;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
 
-    .top-row ::deep .btn:hover {
-        background-color: #B2B0E8;
-        color: #1A2A80;
-        transform: scale(1.05);
-    }
+.top-row ::deep .btn:hover {
+    background-color: #B2B0E8;
+    color: #1A2A80;
+    transform: scale(1.05);
+}
 
-    .top-row ::deep .btn:active {
-        background-color: #1A2A80;
-        color: #ffffff;
-        transform: scale(0.98);
-    }
+.top-row ::deep .btn:active {
+    background-color: #1A2A80;
+    color: #ffffff;
+    transform: scale(0.98);
+}
 
 @media (max-width: 640.98px) {
     .top-row {
@@ -106,6 +106,16 @@ main {
     gap: 0.5rem;
 }
 
+.auth-actions {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 10px;
+    z-index: 1000;
+}
+
+
 #blazor-error-ui {
     color-scheme: light only;
     background: #7A85C1;
@@ -120,10 +130,10 @@ main {
     z-index: 1000;
 }
 
-    #blazor-error-ui .dismiss {
-        cursor: pointer;
-        position: absolute;
-        right: 0.75rem;
-        top: 0.5rem;
-        color: #fff
-    }
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.5rem;
+    color: #fff
+}

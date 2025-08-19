@@ -8,7 +8,11 @@
         <p class="subtitle">
             Dein vernetztes Raumklima-Monitoring-System für mehr Komfort und Transparenz in deiner Wohngemeinschaft.
         </p>
-        <a href="Account/Login" class="cta-button">Jetzt Anmelden</a>
+        <AuthorizeView>
+            <NotAuthorized>
+                <a href="Account/Login" class="cta-button">Jetzt Anmelden</a>
+            </NotAuthorized>
+        </AuthorizeView>
     </header>
 
     <section class="info-section">

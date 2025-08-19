@@ -1,0 +1,88 @@
+@page "/DiagramTest"
+@using BlazorWebApp.Data
+@using BlazorWebApp.Data.Models
+@using BlazorWebApp.Data.Services
+@using ChartJs.Blazor
+@using ChartJs.Blazor.Common
+@using ChartJs.Blazor.LineChart
+@using ChartJs.Blazor.Util
+@rendermode InteractiveServer
+@inject IInfluxService InfluxService
+
+
+<h3>Chart.jsBlazor Test</h3>
+
+@if (_lineConfig != null) {
+    <Chart Config="_lineConfig"></Chart>
+}
+
+@if (_queryConfigRoom1 != null) {
+    <p> Room 1</p>
+    <Chart Config="_queryConfigRoom1"></Chart>
+}
+
+@if (_queryConfigRoom2 != null) {
+    <p> Room 2 5Min</p>
+    <Chart Config="_queryConfigRoom2"></Chart>
+}
+
+@if (_queryConfigRoom2Interval30 != null) {
+    <p> Room 2 30min</p>
+    <Chart Config="_queryConfigRoom2Interval30"></Chart>
+}
+
+@code {
+
+    private LineConfig? _lineConfig;
+    private LineConfig? _queryConfigRoom1;
+    private LineConfig? _queryConfigRoom2;
+    private LineConfig? _queryConfigRoom2Interval30;
+
+    protected override void OnInitialized() {
+        initLineChart();
+        initQueryRoom1();
+        initQueryRoom2();
+        initQueryRoom2Interval30();
+    }
+
+    private async void initQueryRoom1() {
+        var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
+        _queryConfigRoom1 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, 1);
+        StateHasChanged();
+    }
+
+    private async void initQueryRoom2Interval30() {
+        var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
+        _queryConfigRoom2Interval30 = await roomDiagramCreator.GenerateConfig(TimeInterval.ThirtyMinutes, 2);
+        StateHasChanged();
+    }
+
+    private async void initQueryRoom2() {
+        var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
+        _queryConfigRoom2 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, 2);
+        StateHasChanged();
+    }
+
+    private void initLineChart() {
+        _lineConfig = new LineConfig {
+            Options = new LineOptions {
+                Responsive = true,
+                Title = new OptionsTitle {
+                    Display = true,
+                    Text = "Line Chart Test"
+                }
+            }
+        };
+
+        foreach (var index in new[] { "0", "1", "2", "3" }) {
+            _lineConfig.Data.Labels.Add(index);
+        }
+
+        var dataset = new LineDataset<float>(new[] { 22.3f, 12.4f, 15.5f, 16.7f }) {
+            Label = "Line Label",
+            BorderColor = ColorUtil.ColorHexString(75, 192, 192)
+        };
+        _lineConfig.Data.Datasets.Add(dataset);
+    }
+
+}

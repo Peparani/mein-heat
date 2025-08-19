@@ -12,6 +12,7 @@
 HeatTracker.sln.DotSettings.user
 Folder.DotSettings.user
 **.env
+**/backups/
 # Build results
 [Dd]ebug/
 [Dd]ebugPublic/

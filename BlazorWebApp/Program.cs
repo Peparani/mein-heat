@@ -13,7 +13,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-
 // Configure DbContext with PostgreSQL
 builder.Configuration.AddEnvironmentVariables();
 var connectionString = builder.Configuration["POSTGRES_CONNECTION_STRING"];
@@ -38,13 +37,18 @@ builder.Services.AddAuthentication(options => {
     })
     .AddIdentityCookies();
 
+builder.Services.AddAuthorization(); 
+builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options => options.SignIn.RequireConfirmedAccount = true)
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddSignInManager()
     .AddDefaultTokenProviders();
 
-//builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+builder.Services.AddSingleton<IInfluxService, InfluxService>();
+// **Controller Services aktivieren**
+builder.Services.AddControllers();
 
 var app = builder.Build();
 
@@ -52,22 +56,27 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment()) {
     app.UseMigrationsEndPoint();
 }
-else {
-    app.UseExceptionHandler("/Error", true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+
+else
+{
+    app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 
+// **Static Files aktivieren**
+app.UseStaticFiles();
 
+app.UseAuthentication();
+app.UseAuthorization();  
 app.UseAntiforgery();
 
-app.MapStaticAssets();
+app.MapControllers();
+
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-// Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();
 
 app.Run();

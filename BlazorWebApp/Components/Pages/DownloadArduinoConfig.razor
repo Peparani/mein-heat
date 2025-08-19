@@ -1,83 +1,88 @@
 @page "/arduino/config"
 @inject IWebHostEnvironment Env
+@attribute [Authorize]   
+@using Microsoft.AspNetCore.Authorization
+
 
 <div class="config-container">
-<h1>Arduino Konfiguration erstellen</h1>
-<EditForm Model="@userInput" OnSubmit="@GenerateConfig" FormName="ArduinoConfigForm">
-    
-    <div class="form-grid">
-        <div class="form-group">
-            <label for="ssid">WLAN SSID</label>
-            <InputText id="ssid" class="input-field" @bind-Value="userInput!.SSID" />
+    <h1>Arduino Konfiguration erstellen</h1>
+    <EditForm Model="@userInput" OnSubmit="@GenerateConfig" FormName="ArduinoConfigForm">
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="ssid">WLAN SSID</label>
+                <InputText id="ssid" class="input-field" @bind-Value="userInput!.SSID" />
+            </div>
+
+            <div class="form-group">
+                <label for="password">WLAN Passwort</label>
+                <InputText id="password" class="input-field" @bind-Value="userInput!.Password" />
+            </div>
+
+            <div class="form-group">
+                <label for="mqttUser">MQTT Benutzer</label>
+                <InputText id="mqttUser" class="input-field" @bind-Value="userInput!.MqttUser" />
+            </div>
+
+            <div class="form-group">
+                <label for="mqttPass">MQTT Passwort</label>
+                <InputText id="mqttPass" class="input-field" @bind-Value="userInput!.MqttPass" />
+            </div>
+
+            <div class="form-group">
+                <label for="broker">MQTT Broker IP</label>
+                <InputText id="broker" class="input-field" @bind-Value="userInput!.Broker" />
+            </div>
+
+            <div class="form-group">
+                <label for="topic">MQTT Topic</label>
+                <InputText id="topic" class="input-field" @bind-Value="userInput!.Topic" />
+            </div>
+
+            <div class="form-group">
+                <label for="arduinoId">Arduino ID</label>
+                <InputText id="arduinoId" class="input-field" @bind-Value="userInput!.ArduinoId" />
+            </div>
         </div>
 
-        <div class="form-group">
-            <label for="password">WLAN Passwort</label>
-            <InputText id="password" class="input-field" @bind-Value="userInput!.Password" />
-        </div>
+        <button type="submit" class="download-button">📥 Create Arduino Config</button>
+    </EditForm>
 
-        <div class="form-group">
-            <label for="mqttUser">MQTT Benutzer</label>
-            <InputText id="mqttUser" class="input-field" @bind-Value="userInput!.MqttUser" />
-        </div>
-
-        <div class="form-group">
-            <label for="mqttPass">MQTT Passwort</label>
-            <InputText id="mqttPass" class="input-field" @bind-Value="userInput!.MqttPass" />
-        </div>
-
-        <div class="form-group">
-            <label for="broker">MQTT Broker IP</label>
-            <InputText id="broker" class="input-field" @bind-Value="userInput!.Broker" />
-        </div>
-
-        <div class="form-group">
-            <label for="topic">MQTT Topic</label>
-            <InputText id="topic" class="input-field" @bind-Value="userInput!.Topic" />
-        </div>
-
-        <div class="form-group">
-            <label for="arduinoId">Arduino ID</label>
-            <InputText id="arduinoId" class="input-field" @bind-Value="userInput!.ArduinoId" />
-        </div>
-    </div>
-
-    <button type="submit" class="download-button">📥 Create Arduino Config</button>
-</EditForm>
-    
     @if (configCreated)
     {
-<div class="download-section">
-    <h3>Downloads</h3>
-    <div class="download-links">
-        <a class="download-button" href="arduino/arduino.ino" download>⬇ Arduino Sketch</a>
-        <a class="download-button" href="arduino/arduino_secret.h" download>⬇ Arduino Secrets</a>
-    </div>
-    
-</div>
-    }
-    </div>
+        <div class="download-section">
+            <h3>Downloads</h3>
+            <div class="download-links">
+                <a class="download-button" href="/arduino-download/arduino_secret.h" download>
+                    ⬇ Arduino Secrets
+                </a>
 
-    @code {
+                <a class="download-button" href="/arduino-download/static/arduino.ino" download>
+                    ⬇ Arduino Sketch
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
     [SupplyParameterFromForm(FormName = "ArduinoConfigForm")]
     public UserInput? userInput { get; set; }
     private bool configCreated = false;
 
-
-
     protected override Task OnInitializedAsync()
     {
-        userInput ??= new();
+        userInput ??= new UserInput();
         return base.OnInitializedAsync();
-
     }
+
     private async Task GenerateConfig()
     {
-        
         string templatePath = Path.Combine(Env.WebRootPath, "arduino", "arduino_secret_template.h");
-        string outputPath = Path.Combine(Env.WebRootPath, "arduino", "arduino_secret.h");
-
         string template = await File.ReadAllTextAsync(templatePath);
+
+        string outputDir = "/config/arduino";
+        string outputPath = Path.Combine(outputDir, "arduino_secret.h");
 
         string content = template
             .Replace("<ssid>", userInput.SSID ?? "")
@@ -92,8 +97,6 @@
 
         configCreated = true;
         StateHasChanged();
-
-     
     }
 
     public class UserInput
