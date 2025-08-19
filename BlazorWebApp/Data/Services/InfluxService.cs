@@ -102,22 +102,6 @@ public class InfluxService : IInfluxService, IDisposable {
         return results;
     }
 
-
-    public async Task<IEnumerable<InfluxPoint>> QueryMeasurementAsync(string measurement, string field, DateTime start,
-        DateTime? stop = null,
-        string? bucket = null) {
-        var stopTime = stop ?? DateTime.UtcNow;
-        var useBucket = bucket ?? _bucket;
-
-        var flux = $@"
-            from(bucket: ""{useBucket}"")
-              |> range(start: {start:O}, stop: {stopTime:O})
-              |> filter(fn: (r) => r._measurement == ""{measurement}"" and r._field == ""{field}"")
-        ";
-
-        return await QueryAsync(flux);
-    }
-
     public async Task UpdatePointAsync(InfluxPoint oldPoint, InfluxPoint newPoint) {
         await DeletePointsAsync(
             oldPoint.Measurement,
@@ -138,5 +122,23 @@ public class InfluxService : IInfluxService, IDisposable {
             predicate += " AND " + string.Join(" AND ", tagFilters.Select(t => $"{t.Key}=\"{t.Value}\""));
 
         await _deleteApi.Delete(start, stop, predicate, bucket ?? _bucket, _org);
+    }
+
+
+    public async Task<IEnumerable<InfluxPoint>> QueryMeasurementAsync(string measurement, string field, DateTime start,
+        int roomId,
+        DateTime? stop = null,
+        string? bucket = null) {
+        var stopTime = stop ?? DateTime.UtcNow;
+        var useBucket = bucket ?? _bucket;
+
+        var flux = $@"
+            from(bucket: ""{useBucket}"")
+              |> range(start: {start:O}, stop: {stopTime:O})
+              |> filter(fn: (r) => r._measurement == ""{measurement}"" and r._field == ""{field}"")
+              |> filter(fn: (r) => r[""topic""] == ""dhbw/ai/si2023/3/temp/{roomId}"")
+        ";
+
+        return await QueryAsync(flux);
     }
 }

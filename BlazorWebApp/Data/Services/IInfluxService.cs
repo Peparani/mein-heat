@@ -11,7 +11,7 @@ public interface IInfluxService {
     Task WritePointAsync(InfluxPoint point);
     Task<IEnumerable<InfluxPoint>> QueryAsync(string flux);
 
-    Task<IEnumerable<InfluxPoint>> QueryMeasurementAsync(string measurement, string field, DateTime start,
+    Task<IEnumerable<InfluxPoint>> QueryMeasurementAsync(string measurement, string field, DateTime start, int roomId,
         DateTime? stop = null, string? bucket = null);
 
     // (Delete + Re-insert)
