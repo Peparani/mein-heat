@@ -6,6 +6,8 @@
 @using ChartJs.Blazor.LineChart
 @rendermode InteractiveServer
 @inject IInfluxService InfluxService
+@attribute [Authorize]   
+@using Microsoft.AspNetCore.Authorization
 
 @code {
     [Parameter] public int RoomId { get; set; }
