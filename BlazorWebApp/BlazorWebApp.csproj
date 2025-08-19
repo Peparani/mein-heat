@@ -33,6 +33,11 @@
     </ItemGroup>
 
     <ItemGroup>
+        <Folder Include="Data\Migrations\"/>
+        <Folder Include="Data\Services\"/>
+    </ItemGroup>
+
+    <ItemGroup>
         <ClCompile Include="wwwroot\arduino\arduino.ino"/>
     </ItemGroup>
 
