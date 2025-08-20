@@ -27,7 +27,11 @@ jobs:
       - name: Test 
         env:
           POSTGRES_CONNECTION_STRING: ${{ secrets.POSTGRES_CONNECTION_STRING }}
-        run: dotnet test --no-build --verbosity normal --collect:"XPlat Code Coverage" --results-directory ./coverage
+          POSTGRES_NAME: ${{ secrets.POSTGRES_NAME }}
+          POSTGRES_ADMIN_USER: ${{ secrets.POSTGRES_ADMIN_USER }}
+          POSTGRES_ADMIN_PASS: ${{ secrets.POSTGRES_ADMIN_PASS }}
+        #run: dotnet test --no-build --verbosity normal --collect:"XPlat Code Coverage" --results-directory ./coverage
+        run: docker compose -f docker-compose.test.yaml up --build --abort-on-container-exit --exit-code-from tests
       - name: Code Coverage 
         run: |
           dotnet tool install -g dotnet-reportgenerator-globaltool
