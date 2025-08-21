@@ -1,6 +1,17 @@
-﻿@implements IDisposable
+﻿@using System.Security.Claims
+@using BlazorWebApp.Data.Entities
+@using BlazorWebApp.Services
+@using BlazorWebApp.Services.Implementations
+@using BlazorWebApp.Services.Interfaces
+@using Microsoft.AspNetCore.Authorization
+@implements IDisposable
 
 @inject NavigationManager NavigationManager
+@attribute [Authorize]
+@inject IRelationshipService RelationshipService
+@rendermode InteractiveServer
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject INavService NavService
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
@@ -14,10 +25,10 @@
     <nav class="nav flex-column">
         <AuthorizeView>
             <Authorized>
-                @foreach (var id in _groupIds) {
+                @foreach (var group in _groups) {
                     <div class="nav-item px-3">
-                        <NavLink class="nav-link" href="@($"/room/{id}")" Match="NavLinkMatch.Prefix">
-                            <span aria-hidden="true"></span> Raum @id
+                        <NavLink class="nav-link" href="@($"/room/{group.GroupId}")" Match="NavLinkMatch.Prefix">
+                            <span aria-hidden="true"></span>@group.Name
                         </NavLink>
                     </div>
                 }
@@ -32,17 +43,28 @@
 </div>
 
 @code {
-    private List<Guid> _groupIds = [];
+    private string? _userId;
+    private List<Group> _groups = [];
 
-    protected override void OnInitialized() {
+    protected override async Task OnInitializedAsync() {
+        if (NavService.IsInitialized()) {
+            _groups = NavService.GetGroups();
+            return;
+        }
+
         NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
         NavigationManager.LocationChanged += OnLocationChanged;
 
-        _groupIds = [
-            new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1),
-            new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2),
-            new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3)
-        ];
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated ?? false) {
+            _userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        }
+
+        if (_userId == null) return;
+        _groups = await NavService.LoadNavMenuAsync(RelationshipService, _userId);
+        StateHasChanged();
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) {

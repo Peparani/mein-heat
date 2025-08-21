@@ -9,6 +9,9 @@ using Microsoft.Extensions.Primitives;
 using BlazorWebApp.Components.Account.Pages;
 using BlazorWebApp.Components.Account.Pages.Manage;
 using BlazorWebApp.Data;
+using BlazorWebApp.Data.Entities;
+using BlazorWebApp.Data.Models;
+
 
 namespace Microsoft.AspNetCore.Routing;
 

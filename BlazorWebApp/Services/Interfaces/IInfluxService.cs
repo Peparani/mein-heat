@@ -1,7 +1,7 @@
 using BlazorWebApp.Data.Models;
 
 
-namespace BlazorWebApp.Data.Services;
+namespace BlazorWebApp.Services.Interfaces;
 
 public interface IInfluxService {
     Task<string?> CustomFlux(string flux);

@@ -1,7 +1,9 @@
 @page "/room/{GroupId:Guid}"
-@using BlazorWebApp.Data
+@using System.Globalization
+@using BlazorWebApp.Data.Entities
 @using BlazorWebApp.Data.Models
-@using BlazorWebApp.Data.Services
+@using BlazorWebApp.Services.Implementations
+@using BlazorWebApp.Services.Interfaces
 @using ChartJs.Blazor
 @using ChartJs.Blazor.LineChart
 @using Microsoft.AspNetCore.Authorization
@@ -11,7 +13,7 @@
 @inject IRelationshipService RelationshipService
 @inject IJSRuntime JSRuntime
 @inject NavigationManager NavManager
-
+@inject IGroupService GroupService
 
 <div>
     <h3>Invite User</h3>
@@ -38,7 +40,7 @@
 
                 @{
                     var valueTuple = _lineConfig[timeInterval];
-                    if (valueTuple.config != null && valueTuple.state) {
+                    if (valueTuple is { config: not null, state: true }) {
                         <Chart Config="valueTuple.config"></Chart>
                     }
                 }
@@ -47,10 +49,11 @@
     </div>
 
     <div class="info-panel">
-        <h4>Raum @GroupId</h4>
-        <p><strong>Name:</strong> Besprechungsraum Alpha</p>
-        <p><strong>Zugriff:</strong> Max, Sophie, Admin</p>
-        <p><strong>Status:</strong> Aktiv</p>
+
+        @if (_group != null) {
+            <h4>@_group.Name</h4>
+            <p><strong>Zugriff:</strong>@string.Join(", ", _userNames)</p>
+        }
     </div>
 
     <div class="temperature-box">
@@ -65,15 +68,29 @@
 </div>
 
 @code {
-    [Parameter] public string GroupId { get; set; }
+    [Parameter] public string? GroupId { get; set; }
     private string? _currentTemperature;
     private string _inviteLink = "";
     private bool _copied;
+    private Group? _group;
+    private List<string?> _userNames;
 
     protected override async void OnInitialized() {
-        _inviteLink = $"{NavManager.BaseUri}invite/{GroupId}";
-        await GenerateDiagrams();
-        await GetCurrentTemp();
+        try {
+            _inviteLink = $"{NavManager.BaseUri}invite/{GroupId}";
+            await GenerateDiagrams();
+            await GetCurrentTemp();
+
+            if (GroupId == null) return;
+            var groupGuid = Guid.Parse(GroupId);
+            _group = await GroupService.GetByIdAsync(groupGuid);
+            var users = await RelationshipService.GetAllUsersInGroupAsync(groupGuid);
+            _userNames = users.Select(u => u.UserName).ToList();
+            StateHasChanged();
+        }
+        catch (Exception e) {
+            Console.WriteLine(e);
+        }
     }
 
     readonly Dictionary<TimeInterval, (LineConfig? config, bool state)> _lineConfig = new() {
@@ -84,12 +101,9 @@
 
     private async Task GenerateDiagrams() {
         IRoomDiagramCreator roomDiagramCreator = new RoomDiagramCreator();
-
+        if (GroupId == null) return;
         try {
             var groupGuid = Guid.Parse(GroupId);
-            Console.WriteLine();
-            Console.Write("GroupGuid: ");
-            Console.WriteLine(groupGuid);
 
             foreach (var timeInterval in new[] { TimeInterval.FiveMinutes, TimeInterval.ThirtyMinutes, TimeInterval.ThreeHours }) {
                 var config = await roomDiagramCreator.GenerateConfig(InfluxService, RelationshipService, timeInterval, groupGuid);
@@ -110,13 +124,10 @@
 
     private async Task GetCurrentTemp() {
         try {
-            Console.WriteLine("\n \n in get currenttemp");
+            if (GroupId == null) return;
             var groupGuid = Guid.Parse(GroupId);
             var arduinos = await RelationshipService.GetAllArduinosInGroup(groupGuid);
             if (arduinos.Count != 1) {
-                Console.WriteLine();
-                Console.Write("arduinos.count != 1: ");
-                Console.WriteLine(arduinos.Count);
                 return;
             }
 
@@ -131,7 +142,9 @@
             var firstElem = results
                 .OrderByDescending(p => p.Timestamp)
                 .FirstOrDefault();
-            _currentTemperature = Math.Round(float.Parse(firstElem.Fields["value_0"].ToString()), 1).ToString() ?? string.Empty;
+
+            if (firstElem == null) return;
+            _currentTemperature = Math.Round(float.Parse(firstElem.Fields["value_0"].ToString() ?? string.Empty), 1).ToString(CultureInfo.InvariantCulture);
 
             StateHasChanged();
         }

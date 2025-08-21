@@ -1,7 +1,7 @@
 using BlazorWebApp.Data.Entities;
 
 
-namespace BlazorWebApp.Data.Services;
+namespace BlazorWebApp.Services.Interfaces;
 
 public interface IArduinoService {
     Task<Guid> CreateAsync(string arduinoName, string description, Guid? arduinoId = null);

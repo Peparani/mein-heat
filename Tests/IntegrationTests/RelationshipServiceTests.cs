@@ -1,5 +1,9 @@
 using BlazorWebApp.Data;
-using BlazorWebApp.Data.Services;
+using BlazorWebApp.Data.Entities;
+using BlazorWebApp.Data.Models;
+using BlazorWebApp.Services;
+using BlazorWebApp.Services.Implementations;
+using BlazorWebApp.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;

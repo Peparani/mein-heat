@@ -1,11 +1,12 @@
 using System.Text;
 using BlazorWebApp.Data.Models;
+using BlazorWebApp.Services.Interfaces;
 using InfluxDB.Client;
 using InfluxDB.Client.Api.Domain;
 using InfluxDB.Client.Writes;
 
 
-namespace BlazorWebApp.Data.Services;
+namespace BlazorWebApp.Services.Implementations;
 
 public class InfluxService : IInfluxService, IDisposable {
     private readonly string _bucket;

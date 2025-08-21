@@ -1,19 +1,25 @@
 @page "/admin/users"
-@attribute [Authorize]   
+@using System.Security.Claims
+@using BlazorWebApp.Data
+@using BlazorWebApp.Data.Entities
+@using BlazorWebApp.Data.Models
+@using BlazorWebApp.Services
+@using BlazorWebApp.Services.Interfaces
 @using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@inject IRelationshipService RelationshipService
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
 <div class="admin-panel-container">
     <div class="admin-panel-left">
         <h1>Admin Panel – Benutzer verwalten</h1>
 
         <div class="users-grid">
-            @foreach (var user in Users)
-            {
+            @foreach (var user in UserModels) {
                 <div class="user-card">
                     <h2>@user.Name</h2>
                     <ul>
-                        @foreach (var room in user.Rooms)
-                        {
+                        @foreach (var room in user.Rooms) {
                             <li>@room</li>
                         }
                     </ul>
@@ -22,48 +28,73 @@
             }
         </div>
     </div>
-    
+
     <div class="admin-panel-right">
         <button class="add-user-button">+ Benutzer hinzufügen</button>
         <div class="pulse-glow-box">
-            <div class="pulse-glow-inner">
+            <div class="pulse-usermoglow-inner">
                 <h3>Gesamtanzahl User</h3>
-                <p>@Users.Count</p>
+                <p>@UserModels.Count</p>
             </div>
         </div>
     </div>
 </div>
 
 @code {
-    private List<UserModel> Users { get; set; } = [];
+    private List<UserModel> UserModels { get; } = [];
+    private string? _userId;
 
-    protected override void OnInitialized()
-    {
-        Users =
-        [
-            new UserModel
-            {
-                Name = "User A",
-                Rooms = ["Raum 1", "Raum 3"]
-            },
+    protected override async Task OnInitializedAsync() {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
 
-            new UserModel
-            {
-                Name = "User B",
-                Rooms = ["Raum 2"]
-            },
+        if (user.Identity?.IsAuthenticated ?? false) {
+            _userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        }
 
-            new UserModel
-            {
-                Name = "User C",
-                Rooms = ["Raum 1", "Raum 2", "Raum 3", "Raum 4", "Raum 5"]
+        if (_userId != null)
+            await PopulateUsers();
+    }
+
+    private async Task PopulateUsers() {
+        try {
+            if (_userId == null) return;
+            var groups = await RelationshipService.GetAllGroupsWhereUserIsAdminAsync(_userId);
+            var users = new List<ApplicationUser>();
+            var groupUserMapping = new Dictionary<Group, List<ApplicationUser>>();
+            foreach (var group in groups) {
+                var tempUsers = await RelationshipService.GetAllUsersInGroupAsync(group.GroupId);
+
+                groupUserMapping[group] = tempUsers;
+                foreach (var tempUser in tempUsers) {
+                    if (!users.Contains(tempUser)) users.Add(tempUser);
+                }
             }
-        ];
+
+            foreach (var user in users) {
+                var tempUserModel = new UserModel {
+                    Name = user.UserName ?? "No User Name",
+                    Rooms = []
+                };
+                foreach (var pair in groupUserMapping) {
+                    if (pair.Value.Contains(user)) {
+                        tempUserModel.Rooms.Add(pair.Key.Name);
+                    }
+                }
+
+                UserModels.Add(tempUserModel);
+            }
+
+            StateHasChanged();
+        }
+        catch (Exception e) {
+            Console.WriteLine(e);
+        }
     }
 
-    public class UserModel
-    {
-        public string Name { get; set; }
-        public List<string> Rooms { get; set; }
+    public class UserModel {
+        public string Name { get; set; } = "No User Name";
+        public List<string> Rooms { get; set; } = [];
     }
+
 }

@@ -1,5 +1,5 @@
 using BlazorWebApp.Data.Models;
-using BlazorWebApp.Data.Services;
+using BlazorWebApp.Services.Interfaces;
 using ChartJs.Blazor.Common;
 using ChartJs.Blazor.Common.Axes;
 using ChartJs.Blazor.Common.Axes.Ticks;
@@ -9,12 +9,7 @@ using ChartJs.Blazor.LineChart;
 using ChartJs.Blazor.Util;
 
 
-namespace BlazorWebApp.Data;
-
-public interface IRoomDiagramCreator {
-    Task<LineConfig?> GenerateConfig(IInfluxService influxService, IRelationshipService relationshipService,
-        TimeInterval timeInterval, Guid groupGuid);
-}
+namespace BlazorWebApp.Services.Implementations;
 
 public class RoomDiagramCreator : IRoomDiagramCreator {
     public async Task<LineConfig?> GenerateConfig(IInfluxService influxService,
