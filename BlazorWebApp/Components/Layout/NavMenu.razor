@@ -14,44 +14,43 @@
     <nav class="nav flex-column">
         <AuthorizeView>
             <Authorized>
-            @foreach (var id in roomIds) {
+                @foreach (var id in _groupIds) {
+                    <div class="nav-item px-3">
+                        <NavLink class="nav-link" href="@($"/room/{id}")" Match="NavLinkMatch.Prefix">
+                            <span aria-hidden="true"></span> Raum @id
+                        </NavLink>
+                    </div>
+                }
                 <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="@($"/room/{id}")" Match="NavLinkMatch.Prefix">
-                        <span aria-hidden="true"></span> Raum @id
+                    <NavLink class="nav-link" href="/arduino/config" Match="NavLinkMatch.Prefix">
+                        <span aria-hidden="true"></span> Download Config
                     </NavLink>
                 </div>
-            }
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="/arduino/config" Match="NavLinkMatch.Prefix">
-                    <span aria-hidden="true"></span> Download Config
-                </NavLink>
-            </div>
             </Authorized>
         </AuthorizeView>
     </nav>
 </div>
 
 @code {
-    private string? currentUrl;
-    private int numberOfRooms = 3;
-    private List<int> roomIds = new();
+    private List<Guid> _groupIds = [];
 
-    protected override void OnInitialized()
-    {
-        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+    protected override void OnInitialized() {
+        NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
         NavigationManager.LocationChanged += OnLocationChanged;
 
-        roomIds = Enumerable.Range(1, numberOfRooms).ToList();
+        _groupIds = [
+            new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1),
+            new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2),
+            new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3)
+        ];
     }
 
-    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
-    {
-        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) {
+        NavigationManager.ToBaseRelativePath(e.Location);
         StateHasChanged();
     }
 
-    public void Dispose()
-    {
+    public void Dispose() {
         NavigationManager.LocationChanged -= OnLocationChanged;
     }
 

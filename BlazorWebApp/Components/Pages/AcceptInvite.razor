@@ -1,0 +1,71 @@
+@page "/invite/{Code}"
+@using System.Security.Claims
+@using BlazorWebApp.Data.Models
+@using BlazorWebApp.Data.Services
+@using Microsoft.AspNetCore.Authorization
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject IRelationshipService RelationshipService
+@inject IGroupService GroupService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<h3>Accept Invite</h3>
+
+<div>
+    <label>Invite Code</label>
+    <input value="@Code" class="form-control" readonly/>
+
+    <button @onclick="AcceptingInvite">Accept</button>
+    @switch (_acceptedInvite) {
+        case QueryResult.Successful:
+            <p>Invite Accepted!</p>
+            break;
+
+        case QueryResult.Failed:
+            <p>Could not accept Invite</p>
+            break;
+
+        case QueryResult.Error:
+            <p> Error while accepting invite</p>
+            break;
+
+        case QueryResult.Default:
+            break;
+    }
+</div>
+
+@code {
+    [Parameter] public string Code { get; set; }
+    private QueryResult _acceptedInvite = QueryResult.Default;
+
+    private async Task AcceptingInvite() {
+        if (Code == "" || _userId == null) {
+            return;
+        }
+
+        var result = false;
+        try {
+            var guidCode = Guid.Parse(Code);
+            var group = await GroupService.GetByIdAsync(guidCode);
+            if (group == null) return;
+            result = await RelationshipService.AddUserToGroupAsync(group.GroupId, _userId);
+        }
+        catch (Exception e) {
+            Console.WriteLine(e);
+            // throw;
+        }
+
+        _acceptedInvite = result ? QueryResult.Successful : QueryResult.Failed;
+    }
+
+    private string? _userId;
+
+    protected override async Task OnInitializedAsync() {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user.Identity?.IsAuthenticated ?? false) {
+            _userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        }
+    }
+
+}

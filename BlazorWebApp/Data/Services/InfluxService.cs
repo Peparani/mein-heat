@@ -126,7 +126,7 @@ public class InfluxService : IInfluxService, IDisposable {
 
 
     public async Task<IEnumerable<InfluxPoint>> QueryMeasurementAsync(string measurement, string field, DateTime start,
-        int roomId,
+        Guid arduinoGuid,
         DateTime? stop = null,
         string? bucket = null) {
         var stopTime = stop ?? DateTime.UtcNow;
@@ -136,7 +136,7 @@ public class InfluxService : IInfluxService, IDisposable {
             from(bucket: ""{useBucket}"")
               |> range(start: {start:O}, stop: {stopTime:O})
               |> filter(fn: (r) => r._measurement == ""{measurement}"" and r._field == ""{field}"")
-              |> filter(fn: (r) => r[""topic""] == ""dhbw/ai/si2023/3/temp/{roomId}"")
+              |> filter(fn: (r) => r[""topic""] == ""dhbw/ai/si2023/3/temp/{arduinoGuid}"")
         ";
 
         return await QueryAsync(flux);
