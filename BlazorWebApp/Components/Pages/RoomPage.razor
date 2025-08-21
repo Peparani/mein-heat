@@ -4,51 +4,28 @@
 @using BlazorWebApp.Data.Services
 @using ChartJs.Blazor
 @using ChartJs.Blazor.LineChart
+@using Microsoft.AspNetCore.Authorization
 @rendermode InteractiveServer
 @inject IInfluxService InfluxService
-@attribute [Authorize]   
-@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize]
+@inject IRelationshipService RelationshipService
+@inject IJSRuntime JSRuntime
+@inject NavigationManager NavManager
 
-@code {
-    [Parameter] public int RoomId { get; set; }
-    private string? _currentTemperature;
 
-    readonly Dictionary<TimeInterval, (LineConfig config, bool state)> _lineConfig = new() {
-        { TimeInterval.FiveMinutes, (new LineConfig(), false) },
-        { TimeInterval.ThirtyMinutes, (new LineConfig(), false) },
-        { TimeInterval.ThreeHours, (new LineConfig(), false) }
-    };
+<div>
+    <h3>Invite User</h3>
 
-    protected override void OnInitialized() {
-        GenerateDiagrams();
-        GetCurrentTemp();
+    <div>
+        <input value="@_inviteLink"/>
+        <button class="btn btn-primary" @onclick="CopyToClipboard">Copy</button>
+    </div>
+
+    @if (_copied) {
+        <p>Link copied!</p>
     }
+</div>
 
-    private async Task GenerateDiagrams() {
-        IRoomDiagramCreator roomDiagramCreator = new RoomDiagramCreator(InfluxService);
-        _lineConfig[TimeInterval.FiveMinutes] = (await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, RoomId), true);
-        _lineConfig[TimeInterval.ThirtyMinutes] = (await roomDiagramCreator.GenerateConfig(TimeInterval.ThirtyMinutes, RoomId), true);
-        _lineConfig[TimeInterval.ThreeHours] = (await roomDiagramCreator.GenerateConfig(TimeInterval.ThreeHours, RoomId), true);
-        StateHasChanged();
-    }
-
-    private async Task GetCurrentTemp() {
-        var results = await InfluxService.QueryMeasurementAsync(
-            "mqtt_consumer",
-            "value_0",
-            DateTime.UtcNow.AddHours(-1),
-            RoomId,
-            bucket: "heattracker"
-        );
-        var firstElem = results
-            .OrderByDescending(p => p.Timestamp)
-            .FirstOrDefault();
-        _currentTemperature = Math.Round(float.Parse(firstElem.Fields["value_0"].ToString()), 1).ToString() ?? string.Empty;
-
-        StateHasChanged();
-    }
-
-}
 
 <div class="room-layout">
     <div class="dashboard-section">
@@ -86,3 +63,55 @@
         }
     </div>
 </div>
+
+@code {
+    [Parameter] public int RoomId { get; set; }
+    private string? _currentTemperature;
+    private string _inviteLink = "";
+    private bool _copied;
+
+    protected override void OnInitialized() {
+        _inviteLink = $"{NavManager.BaseUri}invite/{RoomId}";
+        GenerateDiagrams();
+        GetCurrentTemp();
+    }
+
+    readonly Dictionary<TimeInterval, (LineConfig config, bool state)> _lineConfig = new() {
+        { TimeInterval.FiveMinutes, (new LineConfig(), false) },
+        { TimeInterval.ThirtyMinutes, (new LineConfig(), false) },
+        { TimeInterval.ThreeHours, (new LineConfig(), false) }
+    };
+
+    private async Task GenerateDiagrams() {
+        IRoomDiagramCreator roomDiagramCreator = new RoomDiagramCreator(InfluxService);
+        _lineConfig[TimeInterval.FiveMinutes] = (await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, RoomId), true);
+        _lineConfig[TimeInterval.ThirtyMinutes] = (await roomDiagramCreator.GenerateConfig(TimeInterval.ThirtyMinutes, RoomId), true);
+        _lineConfig[TimeInterval.ThreeHours] = (await roomDiagramCreator.GenerateConfig(TimeInterval.ThreeHours, RoomId), true);
+        StateHasChanged();
+    }
+
+    private async Task GetCurrentTemp() {
+        var results = await InfluxService.QueryMeasurementAsync(
+            "mqtt_consumer",
+            "value_0",
+            DateTime.UtcNow.AddHours(-1),
+            RoomId,
+            bucket: "heattracker"
+        );
+        var firstElem = results
+            .OrderByDescending(p => p.Timestamp)
+            .FirstOrDefault();
+        _currentTemperature = Math.Round(float.Parse(firstElem.Fields["value_0"].ToString()), 1).ToString() ?? string.Empty;
+
+        StateHasChanged();
+    }
+
+    private async Task CopyToClipboard() {
+        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", _inviteLink);
+        _copied = true;
+        await Task.Delay(2000);
+        _copied = false;
+        StateHasChanged();
+    }
+
+}
