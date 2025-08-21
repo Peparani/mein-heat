@@ -49,29 +49,34 @@
         if (user.Identity?.IsAuthenticated ?? false) {
             userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             userName = user.Identity?.Name;
-            Console.Write("Username: ");
-            Console.WriteLine(userName);
         }
 
         if (userId != null)
-            PopulateRooms();
+            await PopulateRooms();
     }
 
 
-    private async void PopulateRooms() {
-        var groups = await RelationshipService.GetAllGroupsWhereUserIsAdminAsync(userId);
-        foreach (var group in groups) {
-            var tempRoom = new Room();
-            tempRoom.Name = group.Name;
-            var applicationUsers = await RelationshipService.GetAllUsersInGroupAsync(group.GroupId);
-            foreach (var user in applicationUsers) {
-                if (user.UserName != null) tempRoom.Users.Add(user.UserName);
+    private async Task PopulateRooms() {
+        try {
+            var groups = await RelationshipService.GetAllGroupsWhereUserIsAdminAsync(userId);
+            foreach (var group in groups) {
+                var tempRoom = new Room {
+                    Name = group.Name,
+                    Users = []
+                };
+                var applicationUsers = await RelationshipService.GetAllUsersInGroupAsync(group.GroupId);
+                foreach (var user in applicationUsers) {
+                    if (user.UserName != null) tempRoom.Users.Add(user.UserName);
+                }
+
+                Rooms.Add(tempRoom);
             }
 
-            Rooms.Add(tempRoom);
+            StateHasChanged();
         }
-
-        StateHasChanged();
+        catch (Exception e) {
+            Console.WriteLine(e);
+        }
     }
 
     public class Room {

@@ -31,7 +31,7 @@
     <div class="admin-panel-right">
         <button class="add-user-button">+ Benutzer hinzufügen</button>
         <div class="pulse-glow-box">
-            <div class="pulse-glow-inner">
+            <div class="pulse-usermoglow-inner">
                 <h3>Gesamtanzahl User</h3>
                 <p>@UserModels.Count</p>
             </div>
@@ -51,40 +51,66 @@
         if (user.Identity?.IsAuthenticated ?? false) {
             userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             userName = user.Identity?.Name;
-            Console.Write("Username: ");
-            Console.WriteLine(userName);
         }
 
         if (userId != null)
-            PopulateUsers();
+            await PopulateUsers();
     }
 
-    private async void PopulateUsers() {
-        var groups = await RelationshipService.GetAllGroupsWhereUserIsAdminAsync(userId);
+    private async Task PopulateUsers() {
+        try {
+            var groups = await RelationshipService.GetAllGroupsWhereUserIsAdminAsync(userId);
 
-        var users = new List<ApplicationUser>();
-        var groupUserMapping = new Dictionary<Group, List<ApplicationUser>>();
-        foreach (var group in groups) {
-            var tempUsers = await RelationshipService.GetAllUsersInGroupAsync(group.GroupId);
-            groupUserMapping[group] = tempUsers;
-            foreach (var tempUser in tempUsers) {
-                if (!users.Contains(tempUser)) users.Add(tempUser);
+            //
+            Console.WriteLine("Populate users: Groups: ");
+            foreach (var group in groups) {
+                Console.WriteLine(group.Name);
             }
-        }
+            //
 
-        foreach (var user in users) {
-            var tempUserModel = new UserModel();
-            tempUserModel.Name = user.UserName;
-            foreach (var pair in groupUserMapping) {
-                if (pair.Value.Contains(user)) {
-                    tempUserModel.Rooms.Add(pair.Key.Name);
+            var users = new List<ApplicationUser>();
+            var groupUserMapping = new Dictionary<Group, List<ApplicationUser>>();
+            foreach (var group in groups) {
+                var tempUsers = await RelationshipService.GetAllUsersInGroupAsync(group.GroupId);
+
+                //
+                Console.WriteLine("Tempsusers: usernames ");
+                foreach (var user in tempUsers) {
+                    Console.WriteLine(user.UserName);
+                }
+                //
+
+                groupUserMapping[group] = tempUsers;
+                foreach (var tempUser in tempUsers) {
+                    Console.WriteLine("Contains check: ");
+                    Console.WriteLine(!users.Contains(tempUser));
+                    if (!users.Contains(tempUser)) users.Add(tempUser);
                 }
             }
 
-            UserModels.Add(tempUserModel);
-        }
+            Console.Write("users.count: ");
+            Console.WriteLine(users.Count);
+            foreach (var user in users) {
+                var tempUserModel = new UserModel {
+                    Name = user.UserName ?? "No Name available",
+                    Rooms = []
+                };
+                foreach (var pair in groupUserMapping) {
+                    if (pair.Value.Contains(user)) {
+                        tempUserModel.Rooms.Add(pair.Key.Name);
+                    }
+                }
 
-        StateHasChanged();
+                UserModels.Add(tempUserModel);
+            }
+
+            Console.Write("usermodesl.count: ");
+            Console.WriteLine(UserModels.Count);
+            StateHasChanged();
+        }
+        catch (Exception e) {
+            Console.WriteLine(e);
+        }
     }
 
     public class UserModel {
