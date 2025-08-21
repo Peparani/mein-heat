@@ -10,8 +10,13 @@ public class ArduinoService : IArduinoService {
         _db = db;
     }
 
-    public async Task<Guid> CreateAsync(string arduinoName, string description) {
+    public async Task<Guid> CreateAsync(string arduinoName, string description, Guid? arduinoId) {
+        var id = arduinoId == null || arduinoId == Guid.Empty
+            ? Guid.NewGuid()
+            : arduinoId.Value;
+
         var arduino = new Arduino {
+            ArduinoId = id,
             Name = arduinoName,
             Description = description
         };

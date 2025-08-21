@@ -17,7 +17,7 @@ namespace BlazorWebApp.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.7")
+                .HasAnnotation("ProductVersion", "9.0.8")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -114,10 +114,8 @@ namespace BlazorWebApp.Migrations
             modelBuilder.Entity("BlazorWebApp.Data.Entities.Arduino", b =>
                 {
                     b.Property<Guid>("ArduinoId")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("arduino_id")
-                        .HasDefaultValueSql("gen_random_uuid()");
+                        .HasColumnName("arduino_id");
 
                     b.Property<string>("Description")
                         .IsRequired()

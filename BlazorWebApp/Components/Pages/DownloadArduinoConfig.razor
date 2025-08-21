@@ -1,55 +1,66 @@
 @page "/arduino/config"
-@inject IWebHostEnvironment Env
-@attribute [Authorize]   
+@using System.ComponentModel.DataAnnotations
+@using System.Security.Claims
+@using BlazorWebApp.Data.Models
+@using BlazorWebApp.Data.Services
 @using Microsoft.AspNetCore.Authorization
+@inject IWebHostEnvironment Env
+@attribute [Authorize]
+@inject IGroupService GroupService
+@inject IArduinoService ArduinoService
+@inject IRelationshipService RelationshipService
+@inject IUserService UserService
+@inject AuthenticationStateProvider AuthenticationStateProvider
 
 
 <div class="config-container">
     <h1>Arduino Konfiguration erstellen</h1>
-    <EditForm Model="@userInput" OnSubmit="@GenerateConfig" FormName="ArduinoConfigForm">
+    <EditForm Model="@UserInput" OnSubmit="@GenerateConfig" FormName="ArduinoConfigForm">
 
         <div class="form-grid">
             <div class="form-group">
                 <label for="ssid">WLAN SSID</label>
-                <InputText id="ssid" class="input-field" @bind-Value="userInput!.SSID" />
+                <InputText id="ssid" class="input-field" @bind-Value="UserInput!.SSID"/>
             </div>
 
             <div class="form-group">
                 <label for="password">WLAN Passwort</label>
-                <InputText id="password" class="input-field" @bind-Value="userInput!.Password" />
+                <InputText id="password" class="input-field" @bind-Value="UserInput!.Password"/>
             </div>
 
             <div class="form-group">
                 <label for="mqttUser">MQTT Benutzer</label>
-                <InputText id="mqttUser" class="input-field" @bind-Value="userInput!.MqttUser" />
+                <InputText id="mqttUser" class="input-field" @bind-Value="UserInput!.MqttUser"/>
             </div>
 
             <div class="form-group">
                 <label for="mqttPass">MQTT Passwort</label>
-                <InputText id="mqttPass" class="input-field" @bind-Value="userInput!.MqttPass" />
+                <InputText id="mqttPass" class="input-field" @bind-Value="UserInput!.MqttPass"/>
             </div>
 
             <div class="form-group">
                 <label for="broker">MQTT Broker IP</label>
-                <InputText id="broker" class="input-field" @bind-Value="userInput!.Broker" />
+                <InputText id="broker" class="input-field" @bind-Value="UserInput!.Broker"/>
             </div>
 
             <div class="form-group">
                 <label for="topic">MQTT Topic</label>
-                <InputText id="topic" class="input-field" @bind-Value="userInput!.Topic" />
+                <InputText id="topic" class="input-field" @bind-Value="UserInput!.Topic"/>
             </div>
-
             <div class="form-group">
-                <label for="arduinoId">Arduino ID</label>
-                <InputText id="arduinoId" class="input-field" @bind-Value="userInput!.ArduinoId" />
+                <label for="topic">Room Name</label>
+                <InputText id="roomname" class="input-field" @bind-Value="UserInput!.RoomName"/>
+            </div>
+            <div class="form-group">
+                <label for="topic">Room description</label>
+                <InputText id="roomdescription" class="input-field" @bind-Value="UserInput!.RoomDescription"/>
             </div>
         </div>
 
         <button type="submit" class="download-button">📥 Create Arduino Config</button>
     </EditForm>
 
-    @if (configCreated)
-    {
+    @if (_configCreated) {
         <div class="download-section">
             <h3>Downloads</h3>
             <div class="download-links">
@@ -63,50 +74,79 @@
             </div>
         </div>
     }
+    @if (_queryError) {
+        <div> Query had an error</div>
+    }
+
+    @if (_inputInvalid) {
+        <div> Input is Invalid!</div>
+    }
 </div>
 
 @code {
-    [SupplyParameterFromForm(FormName = "ArduinoConfigForm")]
-    public UserInput? userInput { get; set; }
-    private bool configCreated = false;
 
-    protected override Task OnInitializedAsync()
-    {
-        userInput ??= new UserInput();
-        return base.OnInitializedAsync();
+    [SupplyParameterFromForm(FormName = "ArduinoConfigForm")]
+    public UserInput UserInput { get; set; } = new();
+
+    private bool _configCreated;
+    private bool _queryError;
+    private bool _inputInvalid;
+
+    private string? _userId;
+
+    protected override async Task OnInitializedAsync() {
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+        if (user.Identity?.IsAuthenticated ?? false) {
+            _userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        }
     }
 
-    private async Task GenerateConfig()
-    {
-        string templatePath = Path.Combine(Env.WebRootPath, "arduino", "arduino_secret_template.h");
-        string template = await File.ReadAllTextAsync(templatePath);
+    private async Task GenerateConfig() {
+        if (_userId == null) return;
+        var templatePath = Path.Combine(Env.WebRootPath, "arduino", "arduino_secret_template.h");
+        var template = await File.ReadAllTextAsync(templatePath);
 
-        string outputDir = "/config/arduino";
-        string outputPath = Path.Combine(outputDir, "arduino_secret.h");
+        var outputDir = "/config/arduino";
+        var outputPath = Path.Combine(outputDir, "arduino_secret.h");
+        var arduinoGuid = Guid.NewGuid();
 
-        string content = template
-            .Replace("<ssid>", userInput.SSID ?? "")
-            .Replace("<password>", userInput.Password ?? "")
-            .Replace("<user>", userInput.MqttUser ?? "")
-            .Replace("<broker-ip>", userInput.Broker ?? "")
-            .Replace("<topic-format>", userInput.Topic ?? "")
-            .Replace("<arduino-id>", userInput.ArduinoId ?? "")
-            .Replace("<passwordmqtt>", userInput.MqttPass ?? "");
+        var validationResults = new List<ValidationResult>();
+        UserInput.RoomName ??= "No Name";
+        UserInput.RoomDescription ??= "No Description";
+        var userInputIsValid = Validator.TryValidateObject(UserInput, new ValidationContext(UserInput), validationResults, true);
+
+        if (!userInputIsValid) {
+            _inputInvalid = true;
+            return;
+        }
+
+        var content = template
+            .Replace("<ssid>", UserInput.SSID)
+            .Replace("<password>", UserInput.Password)
+            .Replace("<user>", UserInput.MqttUser)
+            .Replace("<broker-ip>", UserInput.Broker)
+            .Replace("<topic-format>", UserInput.Topic)
+            .Replace("<arduino-id>", arduinoGuid.ToString())
+            .Replace("<passwordmqtt>", UserInput.MqttPass);
 
         await File.WriteAllTextAsync(outputPath, content);
+        try {
+            var arduino = await ArduinoService.CreateAsync(UserInput.RoomName, UserInput.RoomDescription, arduinoGuid);
+            var group = await GroupService.CreateAsync(UserInput.RoomName);
 
-        configCreated = true;
+            var arduinoGroupCreated = await RelationshipService.AddArduinoToGroupAsync(group, arduino);
+            var adminCreated = await RelationshipService.AddAdminToGroupAsync(group, _userId);
+            var result = await RelationshipService.AddUserToGroupAsync(group, _userId);
+
+            _configCreated = true;
+        }
+        catch (Exception e) {
+            Console.WriteLine(e);
+            _queryError = true;
+        }
+
         StateHasChanged();
     }
 
-    public class UserInput
-    {
-        public string? SSID { get; set; }
-        public string? Password { get; set; }
-        public string? MqttUser { get; set; }
-        public string? MqttPass { get; set; }
-        public string? Broker { get; set; }
-        public string? Topic { get; set; }
-        public string? ArduinoId { get; set; }
-    }
 }

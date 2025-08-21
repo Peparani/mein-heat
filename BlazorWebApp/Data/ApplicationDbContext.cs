@@ -33,9 +33,7 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser> {
         //Mapping for table "arduino"
         builder.Entity<Arduino>().ToTable("arduino");
         builder.Entity<Arduino>().HasKey(a => a.ArduinoId);
-        builder.Entity<Arduino>().Property(a => a.ArduinoId).HasColumnName("arduino_id")
-            .HasDefaultValueSql("gen_random_uuid()")
-            .ValueGeneratedOnAdd();
+        builder.Entity<Arduino>().Property(a => a.ArduinoId).HasColumnName("arduino_id").ValueGeneratedNever();
 
         //Mapping for table "admin_group"
         builder.Entity<AdminGroup>().ToTable("admin_group");

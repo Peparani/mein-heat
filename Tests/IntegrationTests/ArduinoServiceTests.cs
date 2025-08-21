@@ -39,8 +39,34 @@ public class ArduinoServiceTests : IAsyncLifetime {
     /**********************************************/
 
     [Fact]
-    public async Task CreateAsync_CreatesArduino() {
+    public async Task CreateAsync_CreatesArduinoWithoutId() {
         var arduino = await _arduinoService.CreateAsync("Arduino1", "Description 1");
+        Assert.NotEqual(arduino, Guid.Empty);
+        Assert.IsType<Guid>(arduino);
+    }
+
+    [Fact]
+    public async Task CreateAsync_CreatesArduinoWithValidId() {
+        var guid = Guid.NewGuid();
+        var arduino = await _arduinoService.CreateAsync("Arduino2", "Description 2", guid);
+        Assert.NotEqual(arduino, Guid.Empty);
+        Assert.Equal(guid, arduino);
+        Assert.IsType<Guid>(arduino);
+    }
+
+    [Fact]
+    public async Task CreateAsync_CreatesArduinoWithEmptyId() {
+        var guid = Guid.Empty;
+        var arduino = await _arduinoService.CreateAsync("Arduino3", "Description 3", guid);
+        Assert.NotEqual(arduino, guid);
+        Assert.IsType<Guid>(arduino);
+    }
+
+    [Fact]
+    public async Task CreateAsync_CreatesArduinoWithNullId() {
+        Guid? guid = null;
+        var arduino = await _arduinoService.CreateAsync("Arduino3", "Description 3", guid);
+        Assert.NotEqual(arduino, guid);
         Assert.NotEqual(arduino, Guid.Empty);
         Assert.IsType<Guid>(arduino);
     }

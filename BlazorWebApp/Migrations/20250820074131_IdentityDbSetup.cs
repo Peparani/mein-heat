@@ -17,7 +17,7 @@ namespace BlazorWebApp.Migrations
                 name: "arduino",
                 columns: table => new
                 {
-                    arduino_id = table.Column<Guid>(type: "uuid", nullable: false, defaultValueSql: "gen_random_uuid()"),
+                    arduino_id = table.Column<Guid>(type: "uuid", nullable: false),
                     Name = table.Column<string>(type: "text", nullable: false),
                     Description = table.Column<string>(type: "text", nullable: false)
                 },
