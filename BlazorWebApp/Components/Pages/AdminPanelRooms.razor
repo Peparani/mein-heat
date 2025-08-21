@@ -4,7 +4,6 @@
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize]
 @inject IRelationshipService RelationshipService
-@inject IUserService UserService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 
 <div class="admin-panel-container">
@@ -39,26 +38,25 @@
 
 @code {
     private List<Room> Rooms { get; } = [];
-    private string? userId;
-    private string? userName;
+    private string? _userId;
 
     protected override async Task OnInitializedAsync() {
         var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
         var user = authState.User;
 
         if (user.Identity?.IsAuthenticated ?? false) {
-            userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            userName = user.Identity?.Name;
+            _userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
         }
 
-        if (userId != null)
+        if (_userId != null)
             await PopulateRooms();
     }
 
 
     private async Task PopulateRooms() {
         try {
-            var groups = await RelationshipService.GetAllGroupsWhereUserIsAdminAsync(userId);
+            if (_userId == null) return;
+            var groups = await RelationshipService.GetAllGroupsWhereUserIsAdminAsync(_userId);
             foreach (var group in groups) {
                 var tempRoom = new Room {
                     Name = group.Name,
@@ -80,8 +78,8 @@
     }
 
     public class Room {
-        public string Name { get; set; }
-        public List<string> Users { get; set; }
+        public string Name { get; set; } = "No Room Name";
+        public List<string> Users { get; set; } = [];
     }
 
 }
