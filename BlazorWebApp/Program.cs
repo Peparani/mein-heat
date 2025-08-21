@@ -1,7 +1,11 @@
 using BlazorWebApp.Components;
 using BlazorWebApp.Components.Account;
 using BlazorWebApp.Data;
+using BlazorWebApp.Data.Entities;
+using BlazorWebApp.Data.Models;
 using BlazorWebApp.Services;
+using BlazorWebApp.Services.Implementations;
+using BlazorWebApp.Services.Interfaces;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

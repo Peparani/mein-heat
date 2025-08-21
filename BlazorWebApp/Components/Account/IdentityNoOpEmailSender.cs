@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using BlazorWebApp.Data;
+using BlazorWebApp.Data.Entities;
+using BlazorWebApp.Data.Models;
+
 
 namespace BlazorWebApp.Components.Account;
 

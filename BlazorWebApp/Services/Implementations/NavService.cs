@@ -1,4 +1,7 @@
-namespace BlazorWebApp.Services;
+using BlazorWebApp.Services.Interfaces;
+
+
+namespace BlazorWebApp.Services.Implementations;
 
 public interface INavService {
     bool IsInitialized();

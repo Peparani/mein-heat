@@ -1,8 +1,9 @@
 using BlazorWebApp.Data;
 using BlazorWebApp.Data.Entities;
+using BlazorWebApp.Data.Models;
 
 
-namespace BlazorWebApp.Services;
+namespace BlazorWebApp.Services.Interfaces;
 
 public interface IRelationshipService {
     //AdminGroup

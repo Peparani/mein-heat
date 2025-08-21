@@ -1,4 +1,5 @@
 using BlazorWebApp.Data.Entities;
+using BlazorWebApp.Data.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 

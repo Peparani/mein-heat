@@ -1,8 +1,11 @@
 using BlazorWebApp.Data;
+using BlazorWebApp.Data.Entities;
+using BlazorWebApp.Data.Models;
+using BlazorWebApp.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
 
 
-namespace BlazorWebApp.Services;
+namespace BlazorWebApp.Services.Implementations;
 
 public class UserService : IUserService {
     private readonly ApplicationDbContext _db;

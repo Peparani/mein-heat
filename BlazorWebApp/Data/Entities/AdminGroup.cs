@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using BlazorWebApp.Data.Models;
 
 
 namespace BlazorWebApp.Data.Entities;
