@@ -1,6 +1,14 @@
-﻿@implements IDisposable
+﻿@using System.Security.Claims
+@using BlazorWebApp.Data.Services
+@using Microsoft.AspNetCore.Authorization
+@implements IDisposable
 
 @inject NavigationManager NavigationManager
+@attribute [Authorize]
+@inject IRelationshipService RelationshipService
+@rendermode InteractiveServer
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject INavService NavService
 
 <div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
@@ -32,17 +40,28 @@
 </div>
 
 @code {
+    private string? _userId;
     private List<Guid> _groupIds = [];
 
-    protected override void OnInitialized() {
+    protected override async Task OnInitializedAsync() {
+        if (NavService.IsInitialized()) {
+            _groupIds = NavService.GetGroupGuids();
+            return;
+        }
+
         NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
         NavigationManager.LocationChanged += OnLocationChanged;
 
-        _groupIds = [
-            new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1),
-            new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2),
-            new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3)
-        ];
+        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated ?? false) {
+            _userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        }
+
+        if (_userId == null) return;
+        _groupIds = await NavService.LoadNavMenuAsync(RelationshipService, _userId);
+        StateHasChanged();
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) {
