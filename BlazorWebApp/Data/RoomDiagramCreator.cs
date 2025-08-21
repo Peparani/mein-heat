@@ -12,20 +12,14 @@ using ChartJs.Blazor.Util;
 namespace BlazorWebApp.Data;
 
 public interface IRoomDiagramCreator {
-    Task<LineConfig?> GenerateConfig(TimeInterval timeInterval, Guid groupGuid);
+    Task<LineConfig?> GenerateConfig(IInfluxService influxService, IRelationshipService relationshipService,
+        TimeInterval timeInterval, Guid groupGuid);
 }
 
 public class RoomDiagramCreator : IRoomDiagramCreator {
-    private readonly IInfluxService _influxService;
-    private readonly IRelationshipService _relationshipService;
-
-    public RoomDiagramCreator(IInfluxService influxService, IRelationshipService relationshipService) {
-        _influxService = influxService;
-        _relationshipService = relationshipService;
-    }
-
-    public async Task<LineConfig?> GenerateConfig(TimeInterval timeInterval, Guid groupGuid) {
-        var arduinos = await _relationshipService.GetAllArduinosInGroup(groupGuid);
+    public async Task<LineConfig?> GenerateConfig(IInfluxService influxService,
+        IRelationshipService relationshipService, TimeInterval timeInterval, Guid groupGuid) {
+        var arduinos = await relationshipService.GetAllArduinosInGroup(groupGuid);
         if (arduinos.Count != 1) return null;
         var roomId = arduinos[0].ArduinoId;
         var lineConfig = new LineConfig {
@@ -81,7 +75,7 @@ public class RoomDiagramCreator : IRoomDiagramCreator {
                 throw new NotImplementedException("This TimeInterval case is not implemented yet.");
         }
 
-        var queryResult = await _influxService.QueryMeasurementAsync(
+        var queryResult = await influxService.QueryMeasurementAsync(
             "mqtt_consumer",
             "value_0",
             startDateTime,

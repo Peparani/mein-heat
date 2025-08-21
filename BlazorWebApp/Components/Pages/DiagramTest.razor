@@ -37,6 +37,7 @@
     private LineConfig? _queryConfigRoom1;
     private LineConfig? _queryConfigRoom2;
     private LineConfig? _queryConfigRoom2Interval30;
+    private readonly RoomDiagramCreator _roomDiagramCreator = new();
 
     protected override void OnInitialized() {
         initLineChart();
@@ -46,20 +47,17 @@
     }
 
     private async void initQueryRoom1() {
-        var roomDiagramCreator = new RoomDiagramCreator(InfluxService, RelationshipService);
-        _queryConfigRoom1 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1));
+        _queryConfigRoom1 = await _roomDiagramCreator.GenerateConfig(InfluxService, RelationshipService, TimeInterval.FiveMinutes, new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1));
         StateHasChanged();
     }
 
     private async void initQueryRoom2Interval30() {
-        var roomDiagramCreator = new RoomDiagramCreator(InfluxService, RelationshipService);
-        _queryConfigRoom2Interval30 = await roomDiagramCreator.GenerateConfig(TimeInterval.ThirtyMinutes, new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2));
+        _queryConfigRoom2Interval30 = await _roomDiagramCreator.GenerateConfig(InfluxService, RelationshipService, TimeInterval.ThirtyMinutes, new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2));
         StateHasChanged();
     }
 
     private async void initQueryRoom2() {
-        var roomDiagramCreator = new RoomDiagramCreator(InfluxService, RelationshipService);
-        _queryConfigRoom2 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3));
+        _queryConfigRoom2 = await _roomDiagramCreator.GenerateConfig(InfluxService, RelationshipService, TimeInterval.FiveMinutes, new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3));
         StateHasChanged();
     }
 

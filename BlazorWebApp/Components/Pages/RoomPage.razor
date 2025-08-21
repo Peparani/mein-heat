@@ -38,9 +38,9 @@
 
                 @{
                     var valueTuple = _lineConfig[timeInterval];
-                }
-                @if (valueTuple.config != null || valueTuple.state) {
-                    <Chart Config="valueTuple.config"></Chart>
+                    if (valueTuple.config != null && valueTuple.state) {
+                        <Chart Config="valueTuple.config"></Chart>
+                    }
                 }
             </div>
         }
@@ -70,10 +70,10 @@
     private string _inviteLink = "";
     private bool _copied;
 
-    protected override void OnInitialized() {
+    protected override async void OnInitialized() {
         _inviteLink = $"{NavManager.BaseUri}invite/{GroupId}";
-        GenerateDiagrams();
-        GetCurrentTemp();
+        await GenerateDiagrams();
+        await GetCurrentTemp();
     }
 
     readonly Dictionary<TimeInterval, (LineConfig? config, bool state)> _lineConfig = new() {
@@ -83,13 +83,27 @@
     };
 
     private async Task GenerateDiagrams() {
-        IRoomDiagramCreator roomDiagramCreator = new RoomDiagramCreator(InfluxService, RelationshipService);
+        IRoomDiagramCreator roomDiagramCreator = new RoomDiagramCreator();
 
         try {
             var groupGuid = Guid.Parse(GroupId);
-            _lineConfig[TimeInterval.FiveMinutes] = (await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, groupGuid), true);
-            _lineConfig[TimeInterval.ThirtyMinutes] = (await roomDiagramCreator.GenerateConfig(TimeInterval.ThirtyMinutes, groupGuid), true);
-            _lineConfig[TimeInterval.ThreeHours] = (await roomDiagramCreator.GenerateConfig(TimeInterval.ThreeHours, groupGuid), true);
+            Console.WriteLine();
+            Console.Write("GroupGuid: ");
+            Console.WriteLine(groupGuid);
+
+            foreach (var timeInterval in new[] { TimeInterval.FiveMinutes, TimeInterval.ThirtyMinutes, TimeInterval.ThreeHours }) {
+                var config = await roomDiagramCreator.GenerateConfig(InfluxService, RelationshipService, timeInterval, groupGuid);
+                if (config != null) {
+                    _lineConfig[timeInterval] = (config, true);
+                }
+                else {
+                    _lineConfig[timeInterval] = (new LineConfig(), false);
+                }
+            }
+
+            // _lineConfig[TimeInterval.FiveMinutes] = (await roomDiagramCreator.GenerateConfig(InfluxService, RelationshipService, TimeInterval.FiveMinutes, groupGuid), true);
+            // _lineConfig[TimeInterval.ThirtyMinutes] = (await roomDiagramCreator.GenerateConfig(InfluxService, RelationshipService, TimeInterval.ThirtyMinutes, groupGuid), true);
+            // _lineConfig[TimeInterval.ThreeHours] = (await roomDiagramCreator.GenerateConfig(InfluxService, RelationshipService, TimeInterval.ThreeHours, groupGuid), true);
             StateHasChanged();
         }
         catch (Exception e) {
@@ -99,9 +113,15 @@
 
     private async Task GetCurrentTemp() {
         try {
+            Console.WriteLine("\n \n in get currenttemp");
             var groupGuid = Guid.Parse(GroupId);
             var arduinos = await RelationshipService.GetAllArduinosInGroup(groupGuid);
-            if (arduinos.Count != 1) return;
+            if (arduinos.Count != 1) {
+                Console.WriteLine();
+                Console.Write("arduinos.count != 1: ");
+                Console.WriteLine(arduinos.Count);
+                return;
+            }
 
             var arduinoGuid = arduinos[0].ArduinoId;
             var results = await InfluxService.QueryMeasurementAsync(
