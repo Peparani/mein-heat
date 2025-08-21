@@ -12,17 +12,22 @@ using ChartJs.Blazor.Util;
 namespace BlazorWebApp.Data;
 
 public interface IRoomDiagramCreator {
-    Task<LineConfig> GenerateConfig(TimeInterval timeInterval, int roomId);
+    Task<LineConfig?> GenerateConfig(TimeInterval timeInterval, Guid groupGuid);
 }
 
 public class RoomDiagramCreator : IRoomDiagramCreator {
     private readonly IInfluxService _influxService;
+    private readonly IRelationshipService _relationshipService;
 
-    public RoomDiagramCreator(IInfluxService service) {
-        _influxService = service;
+    public RoomDiagramCreator(IInfluxService influxService, IRelationshipService relationshipService) {
+        _influxService = influxService;
+        _relationshipService = relationshipService;
     }
 
-    public async Task<LineConfig> GenerateConfig(TimeInterval timeInterval, int roomId) {
+    public async Task<LineConfig?> GenerateConfig(TimeInterval timeInterval, Guid groupGuid) {
+        var arduinos = await _relationshipService.GetAllArduinosInGroup(groupGuid);
+        if (arduinos.Count != 1) return null;
+        var roomId = arduinos[0].ArduinoId;
         var lineConfig = new LineConfig {
             Options = new LineOptions {
                 Responsive = true,

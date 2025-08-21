@@ -8,7 +8,7 @@
 @using ChartJs.Blazor.Util
 @rendermode InteractiveServer
 @inject IInfluxService InfluxService
-
+@inject IRelationshipService RelationshipService
 
 <h3>Chart.jsBlazor Test</h3>
 
@@ -46,20 +46,20 @@
     }
 
     private async void initQueryRoom1() {
-        var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
-        _queryConfigRoom1 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, 1);
+        var roomDiagramCreator = new RoomDiagramCreator(InfluxService, RelationshipService);
+        _queryConfigRoom1 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1));
         StateHasChanged();
     }
 
     private async void initQueryRoom2Interval30() {
-        var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
-        _queryConfigRoom2Interval30 = await roomDiagramCreator.GenerateConfig(TimeInterval.ThirtyMinutes, 2);
+        var roomDiagramCreator = new RoomDiagramCreator(InfluxService, RelationshipService);
+        _queryConfigRoom2Interval30 = await roomDiagramCreator.GenerateConfig(TimeInterval.ThirtyMinutes, new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2));
         StateHasChanged();
     }
 
     private async void initQueryRoom2() {
-        var roomDiagramCreator = new RoomDiagramCreator(InfluxService);
-        _queryConfigRoom2 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, 2);
+        var roomDiagramCreator = new RoomDiagramCreator(InfluxService, RelationshipService);
+        _queryConfigRoom2 = await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3));
         StateHasChanged();
     }
 

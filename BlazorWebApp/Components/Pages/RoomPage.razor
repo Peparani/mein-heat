@@ -1,4 +1,4 @@
-@page "/room/{RoomId:int}"
+@page "/room/{GroupId:Guid}"
 @using BlazorWebApp.Data
 @using BlazorWebApp.Data.Models
 @using BlazorWebApp.Data.Services
@@ -39,7 +39,7 @@
                 @{
                     var valueTuple = _lineConfig[timeInterval];
                 }
-                @if (valueTuple.state) {
+                @if (valueTuple.config != null || valueTuple.state) {
                     <Chart Config="valueTuple.config"></Chart>
                 }
             </div>
@@ -47,7 +47,7 @@
     </div>
 
     <div class="info-panel">
-        <h4>Raum @RoomId</h4>
+        <h4>Raum @GroupId</h4>
         <p><strong>Name:</strong> Besprechungsraum Alpha</p>
         <p><strong>Zugriff:</strong> Max, Sophie, Admin</p>
         <p><strong>Status:</strong> Aktiv</p>
@@ -65,45 +65,62 @@
 </div>
 
 @code {
-    [Parameter] public int RoomId { get; set; }
+    [Parameter] public string GroupId { get; set; }
     private string? _currentTemperature;
     private string _inviteLink = "";
     private bool _copied;
 
     protected override void OnInitialized() {
-        _inviteLink = $"{NavManager.BaseUri}invite/{RoomId}";
+        _inviteLink = $"{NavManager.BaseUri}invite/{GroupId}";
         GenerateDiagrams();
         GetCurrentTemp();
     }
 
-    readonly Dictionary<TimeInterval, (LineConfig config, bool state)> _lineConfig = new() {
+    readonly Dictionary<TimeInterval, (LineConfig? config, bool state)> _lineConfig = new() {
         { TimeInterval.FiveMinutes, (new LineConfig(), false) },
         { TimeInterval.ThirtyMinutes, (new LineConfig(), false) },
         { TimeInterval.ThreeHours, (new LineConfig(), false) }
     };
 
     private async Task GenerateDiagrams() {
-        IRoomDiagramCreator roomDiagramCreator = new RoomDiagramCreator(InfluxService);
-        _lineConfig[TimeInterval.FiveMinutes] = (await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, RoomId), true);
-        _lineConfig[TimeInterval.ThirtyMinutes] = (await roomDiagramCreator.GenerateConfig(TimeInterval.ThirtyMinutes, RoomId), true);
-        _lineConfig[TimeInterval.ThreeHours] = (await roomDiagramCreator.GenerateConfig(TimeInterval.ThreeHours, RoomId), true);
-        StateHasChanged();
+        IRoomDiagramCreator roomDiagramCreator = new RoomDiagramCreator(InfluxService, RelationshipService);
+
+        try {
+            var groupGuid = Guid.Parse(GroupId);
+            _lineConfig[TimeInterval.FiveMinutes] = (await roomDiagramCreator.GenerateConfig(TimeInterval.FiveMinutes, groupGuid), true);
+            _lineConfig[TimeInterval.ThirtyMinutes] = (await roomDiagramCreator.GenerateConfig(TimeInterval.ThirtyMinutes, groupGuid), true);
+            _lineConfig[TimeInterval.ThreeHours] = (await roomDiagramCreator.GenerateConfig(TimeInterval.ThreeHours, groupGuid), true);
+            StateHasChanged();
+        }
+        catch (Exception e) {
+            Console.WriteLine(e);
+        }
     }
 
     private async Task GetCurrentTemp() {
-        var results = await InfluxService.QueryMeasurementAsync(
-            "mqtt_consumer",
-            "value_0",
-            DateTime.UtcNow.AddHours(-1),
-            RoomId,
-            bucket: "heattracker"
-        );
-        var firstElem = results
-            .OrderByDescending(p => p.Timestamp)
-            .FirstOrDefault();
-        _currentTemperature = Math.Round(float.Parse(firstElem.Fields["value_0"].ToString()), 1).ToString() ?? string.Empty;
+        try {
+            var groupGuid = Guid.Parse(GroupId);
+            var arduinos = await RelationshipService.GetAllArduinosInGroup(groupGuid);
+            if (arduinos.Count != 1) return;
 
-        StateHasChanged();
+            var arduinoGuid = arduinos[0].ArduinoId;
+            var results = await InfluxService.QueryMeasurementAsync(
+                "mqtt_consumer",
+                "value_0",
+                DateTime.UtcNow.AddHours(-1),
+                arduinoGuid,
+                bucket: "heattracker"
+            );
+            var firstElem = results
+                .OrderByDescending(p => p.Timestamp)
+                .FirstOrDefault();
+            _currentTemperature = Math.Round(float.Parse(firstElem.Fields["value_0"].ToString()), 1).ToString() ?? string.Empty;
+
+            StateHasChanged();
+        }
+        catch (Exception e) {
+            Console.WriteLine(e);
+        }
     }
 
     private async Task CopyToClipboard() {
