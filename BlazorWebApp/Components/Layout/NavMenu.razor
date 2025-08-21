@@ -1,4 +1,5 @@
 ﻿@using System.Security.Claims
+@using BlazorWebApp.Data.Entities
 @using BlazorWebApp.Services
 @using BlazorWebApp.Services.Implementations
 @using BlazorWebApp.Services.Interfaces
@@ -24,10 +25,10 @@
     <nav class="nav flex-column">
         <AuthorizeView>
             <Authorized>
-                @foreach (var id in _groupIds) {
+                @foreach (var group in _groups) {
                     <div class="nav-item px-3">
-                        <NavLink class="nav-link" href="@($"/room/{id}")" Match="NavLinkMatch.Prefix">
-                            <span aria-hidden="true"></span> Raum @id
+                        <NavLink class="nav-link" href="@($"/room/{group.GroupId}")" Match="NavLinkMatch.Prefix">
+                            <span aria-hidden="true"></span>@group.Name
                         </NavLink>
                     </div>
                 }
@@ -43,11 +44,11 @@
 
 @code {
     private string? _userId;
-    private List<Guid> _groupIds = [];
+    private List<Group> _groups = [];
 
     protected override async Task OnInitializedAsync() {
         if (NavService.IsInitialized()) {
-            _groupIds = NavService.GetGroupGuids();
+            _groups = NavService.GetGroups();
             return;
         }
 
@@ -62,7 +63,7 @@
         }
 
         if (_userId == null) return;
-        _groupIds = await NavService.LoadNavMenuAsync(RelationshipService, _userId);
+        _groups = await NavService.LoadNavMenuAsync(RelationshipService, _userId);
         StateHasChanged();
     }
 
