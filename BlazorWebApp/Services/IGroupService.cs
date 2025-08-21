@@ -1,7 +1,7 @@
 using BlazorWebApp.Data.Entities;
 
 
-namespace BlazorWebApp.Data.Services;
+namespace BlazorWebApp.Services;
 
 public interface IGroupService {
     Task<Guid> CreateAsync(string groupName);

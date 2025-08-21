@@ -1,7 +1,8 @@
+using BlazorWebApp.Data;
 using Microsoft.AspNetCore.Identity;
 
 
-namespace BlazorWebApp.Data.Services;
+namespace BlazorWebApp.Services;
 
 public class UserService : IUserService {
     private readonly ApplicationDbContext _db;

@@ -1,5 +1,5 @@
 using BlazorWebApp.Data.Models;
-using BlazorWebApp.Data.Services;
+using BlazorWebApp.Services;
 using ChartJs.Blazor.Common;
 using ChartJs.Blazor.Common.Axes;
 using ChartJs.Blazor.Common.Axes.Ticks;

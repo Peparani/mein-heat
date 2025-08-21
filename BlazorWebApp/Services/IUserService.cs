@@ -1,4 +1,7 @@
-namespace BlazorWebApp.Data.Services;
+using BlazorWebApp.Data;
+
+
+namespace BlazorWebApp.Services;
 
 public interface IUserService {
     Task<string> CreateAsync(string userName, string email, string password);

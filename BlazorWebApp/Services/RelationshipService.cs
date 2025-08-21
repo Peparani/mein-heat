@@ -1,9 +1,10 @@
+using BlazorWebApp.Data;
 using BlazorWebApp.Data.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 
-namespace BlazorWebApp.Data.Services;
+namespace BlazorWebApp.Services;
 
 public class RelationshipService : IRelationshipService {
     private readonly ApplicationDbContext _db;

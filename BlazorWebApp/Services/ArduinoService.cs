@@ -1,7 +1,8 @@
+using BlazorWebApp.Data;
 using BlazorWebApp.Data.Entities;
 
 
-namespace BlazorWebApp.Data.Services;
+namespace BlazorWebApp.Services;
 
 public class ArduinoService : IArduinoService {
     private readonly ApplicationDbContext _db;

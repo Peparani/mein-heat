@@ -1,6 +1,6 @@
 using BlazorWebApp.Data;
 using BlazorWebApp.Data.Entities;
-using BlazorWebApp.Data.Services;
+using BlazorWebApp.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

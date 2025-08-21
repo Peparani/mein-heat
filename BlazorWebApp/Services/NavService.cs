@@ -1,4 +1,4 @@
-namespace BlazorWebApp.Data.Services;
+namespace BlazorWebApp.Services;
 
 public interface INavService {
     bool IsInitialized();
