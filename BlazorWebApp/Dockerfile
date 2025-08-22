@@ -10,6 +10,8 @@ RUN adduser --disabled-password --gecos "" appuser && \
 RUN mkdir -p /config/arduino && \
     chown -R appuser:appuser /config/arduino
 
+USER root
+RUN chmod 1777 /tmp
 USER appuser
 
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
