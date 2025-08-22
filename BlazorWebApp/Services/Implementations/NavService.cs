@@ -18,8 +18,10 @@ public class NavService : INavService {
 
     public async Task<List<Group>> LoadNavMenuAsync(IRelationshipService relationshipService, string userId) {
         if (_isInitialized) return _groups;
-
+        Console.WriteLine();
+        Console.WriteLine("Pre getallgroups");
         _groups = await relationshipService.GetAllGroupsWhereUserIsIncludedAsync(userId);
+        Console.WriteLine("Post getallgroups");
         _isInitialized = true;
         return _groups;
     }

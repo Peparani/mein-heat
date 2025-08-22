@@ -1,11 +1,11 @@
 @page "/admin/rooms"
 @using System.Security.Claims
-@using BlazorWebApp.Services
 @using BlazorWebApp.Services.Interfaces
 @using Microsoft.AspNetCore.Authorization
 @attribute [Authorize]
 @inject IRelationshipService RelationshipService
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject INavService NavService
 
 <div class="admin-panel-container">
     <div class="admin-panel-left">
@@ -74,6 +74,7 @@
             StateHasChanged();
         }
         catch (Exception e) {
+            Console.WriteLine("Populate rooms failed");
             Console.WriteLine(e);
         }
     }

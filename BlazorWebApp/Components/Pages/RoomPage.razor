@@ -17,7 +17,6 @@
 
 <div>
     <h3>Invite User</h3>
-
     <div>
         <input value="@_inviteLink"/>
         <button class="btn btn-primary" @onclick="CopyToClipboard">Copy</button>
@@ -37,7 +36,6 @@
                     <span>@timeInterval.GetDescription() View</span>
                     <span class="drag-icon">☰</span>
                 </div>
-
                 @{
                     var valueTuple = _lineConfig[timeInterval];
                     if (valueTuple is { config: not null, state: true }) {
@@ -49,7 +47,6 @@
     </div>
 
     <div class="info-panel">
-
         @if (_group != null) {
             <h4>@_group.Name</h4>
             <p><strong>Zugriff:</strong>@string.Join(", ", _userNames)</p>
@@ -58,12 +55,7 @@
 
     <div class="temperature-box">
         <h5>🌡 Aktuelle Temperatur</h5>
-        @if (_currentTemperature != null) {
-            <p>@_currentTemperature °C</p>
-        }
-        else {
-            <p> Nicht verfügbar</p>
-        }
+        <p>@(_currentTemperature != null ? $"{_currentTemperature} °C" : "Nicht verfügbar")</p>
     </div>
 </div>
 
@@ -73,7 +65,14 @@
     private string _inviteLink = "";
     private bool _copied;
     private Group? _group;
-    private List<string?> _userNames;
+    private List<string> _userNames = [];
+    private readonly IRoomDiagramCreator _roomDiagramCreator = new RoomDiagramCreator();
+
+    readonly Dictionary<TimeInterval, (LineConfig? config, bool state)> _lineConfig = new() {
+        { TimeInterval.FiveMinutes, (new LineConfig(), false) },
+        { TimeInterval.ThirtyMinutes, (new LineConfig(), false) },
+        { TimeInterval.ThreeHours, (new LineConfig(), false) }
+    };
 
     protected override async void OnInitialized() {
         try {
@@ -84,8 +83,8 @@
             if (GroupId == null) return;
             var groupGuid = Guid.Parse(GroupId);
             _group = await GroupService.GetByIdAsync(groupGuid);
-            var users = await RelationshipService.GetAllUsersInGroupAsync(groupGuid);
-            _userNames = users.Select(u => u.UserName).ToList();
+            var applicationUsers = await RelationshipService.GetAllUsersInGroupAsync(groupGuid);
+            _userNames = applicationUsers.Select(applicationUser => applicationUser.UserName ?? "No Username").ToList();
             StateHasChanged();
         }
         catch (Exception e) {
@@ -93,20 +92,13 @@
         }
     }
 
-    readonly Dictionary<TimeInterval, (LineConfig? config, bool state)> _lineConfig = new() {
-        { TimeInterval.FiveMinutes, (new LineConfig(), false) },
-        { TimeInterval.ThirtyMinutes, (new LineConfig(), false) },
-        { TimeInterval.ThreeHours, (new LineConfig(), false) }
-    };
-
     private async Task GenerateDiagrams() {
-        IRoomDiagramCreator roomDiagramCreator = new RoomDiagramCreator();
         if (GroupId == null) return;
         try {
             var groupGuid = Guid.Parse(GroupId);
 
             foreach (var timeInterval in new[] { TimeInterval.FiveMinutes, TimeInterval.ThirtyMinutes, TimeInterval.ThreeHours }) {
-                var config = await roomDiagramCreator.GenerateConfig(InfluxService, RelationshipService, timeInterval, groupGuid);
+                var config = await _roomDiagramCreator.GenerateConfig(InfluxService, RelationshipService, timeInterval, groupGuid);
                 if (config != null) {
                     _lineConfig[timeInterval] = (config, true);
                 }

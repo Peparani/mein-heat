@@ -1,9 +1,7 @@
 using BlazorWebApp.Components;
 using BlazorWebApp.Components.Account;
 using BlazorWebApp.Data;
-using BlazorWebApp.Data.Entities;
 using BlazorWebApp.Data.Models;
-using BlazorWebApp.Services;
 using BlazorWebApp.Services.Implementations;
 using BlazorWebApp.Services.Interfaces;
 using Microsoft.AspNetCore.Components.Authorization;
@@ -51,9 +49,9 @@ builder.Services.AddIdentityCore<ApplicationUser>(options => {
     .AddSignInManager()
     .AddDefaultTokenProviders();
 
-builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
-builder.Services.AddSingleton<IInfluxService, InfluxService>();
-builder.Services.AddSingleton<INavService, NavService>();
+builder.Services.AddScoped<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
+builder.Services.AddScoped<IInfluxService, InfluxService>();
+builder.Services.AddScoped<INavService, NavService>();
 
 // **Controller Services aktivieren**
 builder.Services.AddControllers();

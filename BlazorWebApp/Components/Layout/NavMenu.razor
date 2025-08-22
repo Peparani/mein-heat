@@ -1,7 +1,5 @@
 ﻿@using System.Security.Claims
 @using BlazorWebApp.Data.Entities
-@using BlazorWebApp.Services
-@using BlazorWebApp.Services.Implementations
 @using BlazorWebApp.Services.Interfaces
 @using Microsoft.AspNetCore.Authorization
 @implements IDisposable
@@ -46,25 +44,30 @@
     private string? _userId;
     private List<Group> _groups = [];
 
-    protected override async Task OnInitializedAsync() {
-        if (NavService.IsInitialized()) {
-            _groups = NavService.GetGroups();
-            return;
+    protected override async void OnInitialized() {
+        try {
+            if (NavService.IsInitialized()) {
+                _groups = NavService.GetGroups();
+                return;
+            }
+
+            NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+            NavigationManager.LocationChanged += OnLocationChanged;
+
+            var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var user = authState.User;
+
+            if (user.Identity?.IsAuthenticated ?? false) {
+                _userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            }
+
+            if (_userId == null) return;
+            _groups = await NavService.LoadNavMenuAsync(RelationshipService, _userId);
+            StateHasChanged();
         }
-
-        NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
-        NavigationManager.LocationChanged += OnLocationChanged;
-
-        var authState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
-        var user = authState.User;
-
-        if (user.Identity?.IsAuthenticated ?? false) {
-            _userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        catch (Exception e) {
+            Console.WriteLine(e);
         }
-
-        if (_userId == null) return;
-        _groups = await NavService.LoadNavMenuAsync(RelationshipService, _userId);
-        StateHasChanged();
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e) {
