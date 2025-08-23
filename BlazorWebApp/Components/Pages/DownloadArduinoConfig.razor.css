@@ -1,18 +1,19 @@
 .config-container {
-    background: #B2B0E8;
-    color: white;
+    background: linear-gradient(135deg, #FF6F00, #FF8C42);
+    color: #FFF4E0;
     padding: 2rem;
     border-radius: 12px;
     box-shadow: 0 6px 16px rgba(0,0,0,0.4);
     max-width: 800px;
     margin: 2rem auto;
     text-align: center;
-    text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.7);
 }
 
 .config-container h1 {
     font-size: 1.8rem;
     margin-bottom: 1.5rem;
+    color: #FFF4E0;
 }
 
 .form-grid {
@@ -31,6 +32,7 @@
 .form-group label {
     font-weight: bold;
     margin-bottom: 0.5rem;
+    color: #FFF4E0;
 }
 
 .input-field {
@@ -45,12 +47,13 @@
 .download-section {
     margin-top: 2rem;
 }
+
 .download-button {
     padding: 1rem 2rem;
     font-size: 1.2rem;
     border: none;
     border-radius: 10px;
-    background: #3B38A0;
+    background: #FF5722;
     color: white;
     cursor: pointer;
     font-weight: bold;
@@ -59,7 +62,7 @@
 }
 
 .download-button:hover {
-    background: #2563eb;
+    background-color: #FFA040;
     transform: translateY(-3px);
 }
 
@@ -73,15 +76,21 @@
 .link-button {
     padding: 0.8rem 1.4rem;
     border-radius: 8px;
-    background: #3b82f6;
+    background: #FF6F00;
     color: white;
     text-decoration: none;
     font-weight: bold;
-    box-shadow: 0 0 12px rgba(59,130,246,0.8);
+    box-shadow: 0 0 12px rgba(255,111,0,0.8);
     transition: transform 0.2s ease, box-shadow 0.3s ease;
 }
 
 .link-button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 0 20px rgba(59,130,246,1);
+    box-shadow: 0 0 20px rgba(255,111,0,1);
+}
+
+.error-text {
+    color: #FFCDD2;
+    font-weight: bold;
+    margin-top: 1rem;
 }
