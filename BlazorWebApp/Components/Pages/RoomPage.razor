@@ -47,17 +47,17 @@
     </div>
     <div class="sidepanel">
 
-    <div class="info-panel">
-        @if (_group != null) {
-            <h4>@_group.Name</h4>
-            <p><strong>Zugriff:</strong>@string.Join(", ", _userNames)</p>
-        }
-    </div>
+        <div class="info-panel">
+            @if (_group != null) {
+                <h4>@_group.Name</h4>
+                <p><strong>Zugriff:</strong>@string.Join(", ", _userNames)</p>
+            }
+        </div>
 
-    <div class="temperature-box">
-        <h5>🌡 Aktuelle Temperatur</h5>
-        <p>@(_currentTemperature != null ? $"{_currentTemperature} °C" : "Nicht verfügbar")</p>
-    </div>
+        <div class="temperature-box">
+            <h5>🌡 Aktuelle Temperatur</h5>
+            <p>@(_currentTemperature != null ? $"{_currentTemperature} °C" : "Nicht verfügbar")</p>
+        </div>
     </div>
 </div>
 
@@ -69,6 +69,7 @@
     private Group? _group;
     private List<string> _userNames = [];
     private readonly IRoomDiagramCreator _roomDiagramCreator = new RoomDiagramCreator();
+    private Timer? _timer;
 
     readonly Dictionary<TimeInterval, (LineConfig? config, bool state)> _lineConfig = new() {
         { TimeInterval.FiveMinutes, (new LineConfig(), false) },
@@ -88,6 +89,7 @@
             var applicationUsers = await RelationshipService.GetAllUsersInGroupAsync(groupGuid);
             _userNames = applicationUsers.Select(applicationUser => applicationUser.UserName ?? "No Username").ToList();
             StateHasChanged();
+            _timer = new Timer(async _ => await UpdateCurrentTempAsync(), null, TimeSpan.Zero, TimeSpan.FromSeconds(15));
         }
         catch (Exception e) {
             Console.WriteLine(e);
@@ -153,6 +155,15 @@
         await Task.Delay(2000);
         _copied = false;
         StateHasChanged();
+    }
+
+    private async Task UpdateCurrentTempAsync() {
+        await GetCurrentTemp();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose() {
+        _timer?.Dispose();
     }
 
 }
