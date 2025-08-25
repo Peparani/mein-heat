@@ -33,7 +33,7 @@ int        port     = 1883;
 const String temp_topic = String(SECRET_TOPIC) + String(SECRET_ARDUINO_ID);
 const char* topic = temp_topic.c_str();
 
-const long interval = 1000;
+const long interval = 5000;
 unsigned long previousMillis = 0;
 
 int sequence = 0;
