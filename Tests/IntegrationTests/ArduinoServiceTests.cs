@@ -1,6 +1,5 @@
 using BlazorWebApp.Data;
 using BlazorWebApp.Data.Entities;
-using BlazorWebApp.Services;
 using BlazorWebApp.Services.Implementations;
 using BlazorWebApp.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +17,6 @@ public class ArduinoServiceTests : IAsyncLifetime {
         var services = new ServiceCollection();
 
         var connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
-        Console.WriteLine(connectionString);
 
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseNpgsql(connectionString, npgsqlOptions =>

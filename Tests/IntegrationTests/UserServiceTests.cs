@@ -1,7 +1,5 @@
 using BlazorWebApp.Data;
-using BlazorWebApp.Data.Entities;
 using BlazorWebApp.Data.Models;
-using BlazorWebApp.Services;
 using BlazorWebApp.Services.Implementations;
 using BlazorWebApp.Services.Interfaces;
 using Microsoft.AspNetCore.Identity;
@@ -24,7 +22,6 @@ public class UserServiceTests(ITestOutputHelper testOutputHelper) : IAsyncLifeti
         services.AddLogging();
 
         var connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
-        Console.WriteLine(connectionString);
 
         services.AddDbContext<ApplicationDbContext>(options =>
             options.UseNpgsql(connectionString, npgsqlOptions =>
