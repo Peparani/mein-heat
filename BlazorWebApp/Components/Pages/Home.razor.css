@@ -1,69 +1,71 @@
 .home-container {
-    color: #FFF4E0;
+    color: #FFFFFF;
     min-height: 100vh;
     width: 100%;
     margin: 0;
     padding: 2rem;
-    background-color: white;
+    background-color: #24264F;
 }
 
 .hero-section {
     text-align: center;
     padding: 4rem 2rem;
-    background: linear-gradient(90deg, #FF5722, #FFA040);
-    color: #FFF4E0;
+    background: #24264F;
+    color: #FFFFFF;
     border-radius: 20px;
-    box-shadow: 0 8px 20px rgba(255,111,0,0.7);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
 }
 
 .title {
     font-size: 3rem;
     font-weight: bold;
     margin-bottom: 1rem;
+    color: #FFFFFF;
 }
 
 .highlight {
-    color: #FFFDE7;
+    color: #FFFFFF;
 }
 
 .subtitle {
     font-size: 1.3rem;
     margin-bottom: 2rem;
-    color: #FFFDE7;
+    color: #FFFFFF;
 }
 
 .cta-button {
-    background: #FF5722;
-    color: white;
+    background: #24264F;
+    color: #FFFFFF;
     padding: 0.8rem 1.5rem;
     border-radius: 30px;
     font-weight: bold;
     text-decoration: none;
     transition: all 0.3s ease;
-    box-shadow: 0 4px 12px rgba(255,111,0,0.5);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    border: 2px solid #FFFFFF;
 }
 
 .cta-button:hover {
-    background: #FFA040;
-    color: #FFF4E0;
+    background: #FFFFFF;
+    color: #24264F;
     transform: translateY(-3px);
 }
 
 .info-section, .roles-section, .visual-section {
     margin: 3rem 0;
     text-align: center;
-    color: #FFF4E0;
+    color: #FFFFFF;
     padding: 2rem 1rem;
     border-radius: 15px;
     line-height: 1.6;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-    background: linear-gradient(90deg, #FF5722, #FFA040);
+    background: #24264F;
 }
 
 .info-section h2, .roles-section h2, .visual-section h2 {
     font-size: 2rem;
     margin-bottom: 1rem;
-    color: #FFF4E0;
+    color: #FFFFFF;
     text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
 }
 
@@ -75,25 +77,26 @@
 }
 
 .role-card {
-    background: linear-gradient(135deg, #FF6F00, #FF8C42);
+    background: #24264F;
     border-radius: 15px;
     padding: 1.5rem;
-    box-shadow: 0 4px 15px rgba(255,111,0,0.3);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
-    color: #FFF4E0;
+    color: #FFFFFF;
+    border: 1px solid #FFFFFF;
 }
 
 .role-card:hover {
     transform: translateY(-6px);
-    background: #FFA040;
-    color: white;
+    background: #FFFFFF;
+    color: #24264F;
 }
 
 .preview-img {
     margin-top: 1.5rem;
     max-width: 100%;
     border-radius: 15px;
-    box-shadow: 0 6px 18px rgba(255,111,0,0.5);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
     transition: transform 0.3s ease;
 }
 
@@ -105,7 +108,8 @@
     text-align: center;
     margin-top: 4rem;
     font-size: 0.9rem;
-    color: #FFF4E0;
+    color: #FFFFFF;
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-    background: linear-gradient(90deg, #FF5722, #FFA040);
+    background: #24264F;
+    padding: 1rem;
 }

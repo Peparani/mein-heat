@@ -2,7 +2,8 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    background-color: #FFF4E0;
+    background-color: #24264F;
+    color: #FFFFFF;
 }
 
 main {
@@ -10,29 +11,32 @@ main {
 }
 
 .sidebar {
-    background-color: #FF6F00;
-    color: white;
+    background-color: #24264F;
+    color: #FFFFFF;
+    border-right: 1px solid #FFFFFF;
 }
 
 .top-row {
-    background-color: #FF8C42;
-    border-bottom: 1px solid #FF5722;
+    background-color: #24264F;
+    border-bottom: 1px solid #FFFFFF;
     justify-content: space-between;
     height: 3.5rem;
     display: flex;
     align-items: center;
-    color: #fff;
+    color: #FFFFFF;
 }
 
-.top-row ::deep a, .top-row ::deep .btn-link {
+.top-row ::deep a,
+.top-row ::deep .btn-link {
     white-space: nowrap;
     margin-left: 1.5rem;
     text-decoration: none;
-    color: #FFE0B2;
+    color: #CCCCFF;
     transition: color 0.2s ease;
 }
 
-.top-row ::deep a:hover, .top-row ::deep .btn-link:hover {
+.top-row ::deep a:hover,
+.top-row ::deep .btn-link:hover {
     text-decoration: underline;
     color: #FFFFFF;
 }
@@ -43,21 +47,21 @@ main {
 }
 
 .top-row ::deep .btn {
-    background-color: #FF5722;
-    color: #FFFFFF;
-    border: none;
-    transition: background-color 0.2s ease, transform 0.1s ease;
+    background-color: #FFFFFF;
+    color: #24264F;
+    border: 1px solid #FFFFFF;
+    transition: background-color 0.2s ease, transform 0.1s ease, color 0.2s ease;
 }
 
 .top-row ::deep .btn:hover {
-    background-color: #FFA040;
-    color: #fff;
+    background-color: #24264F;
+    color: #FFFFFF;
     transform: scale(1.05);
 }
 
 .top-row ::deep .btn:active {
-    background-color: #E64A19;
-    color: #ffffff;
+    background-color: #1A1B3A;
+    color: #FFFFFF;
     transform: scale(0.98);
 }
 
@@ -66,7 +70,8 @@ main {
         justify-content: space-between;
     }
 
-    .top-row ::deep a, .top-row ::deep .btn-link {
+    .top-row ::deep a,
+    .top-row ::deep .btn-link {
         margin-left: 0;
     }
 }
@@ -116,10 +121,11 @@ main {
 }
 
 #blazor-error-ui {
-    color-scheme: light only;
-    background: #FF5722;
+    color-scheme: dark only;
+    background: #24264F;
+    color: #FFFFFF;
     bottom: 0;
-    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.5);
     box-sizing: border-box;
     display: none;
     left: 0;
@@ -127,6 +133,7 @@ main {
     position: fixed;
     width: 100%;
     z-index: 1000;
+    border-top: 1px solid #FFFFFF;
 }
 
 #blazor-error-ui .dismiss {
@@ -134,5 +141,5 @@ main {
     position: absolute;
     right: 0.75rem;
     top: 0.5rem;
-    color: #fff;
+    color: #FFFFFF;
 }
